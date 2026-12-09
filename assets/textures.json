@@ -1,0 +1,104 @@
+{
+  "mercury": {
+    "file": "textures/mercury.jpg",
+    "credit": "Caltech/JPL/USGS",
+    "source": "https://maps.jpl.nasa.gov/tmaps/mercury.html",
+    "kind": "Mariner 10 mapped imagery (data only for 10–180° W)",
+    "original": "https://maps.jpl.nasa.gov/tmaps/pix/mer0muu2.jpg",
+    "rights": "https://www.jpl.nasa.gov/jpl-image-use-policy/",
+    "dimensions": [
+      1440,
+      720
+    ],
+    "originalDimensions": [
+      1440,
+      720
+    ],
+    "modifications": "Re-encoded for this atlas"
+  },
+  "venus": {
+    "file": "textures/venus.jpg",
+    "credit": "JPL/Caltech",
+    "source": "https://maps.jpl.nasa.gov/tmaps/venus.html",
+    "kind": "Magellan radar mosaic; gaps filled with global texture",
+    "original": "https://maps.jpl.nasa.gov/tmaps/pix/ven0aaa2.jpg",
+    "rights": "https://www.jpl.nasa.gov/jpl-image-use-policy/",
+    "dimensions": [
+      1440,
+      720
+    ],
+    "originalDimensions": [
+      1440,
+      720
+    ],
+    "modifications": "Re-encoded for this atlas"
+  },
+  "earth": {
+    "file": "textures/earth.jpg",
+    "credit": "NASA Scientific Visualization Studio; Blue Marble data courtesy of Reto Stockli (NASA/GSFC)",
+    "source": "https://science.nasa.gov/svs/equirectangular-projected-earth-for-largest-3/",
+    "kind": "Blue Marble no-clouds mapped composite",
+    "original": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a003600/a003615/earth_noClouds-0330.jpg",
+    "rights": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "dimensions": [
+      2048,
+      1024
+    ],
+    "originalDimensions": [
+      2048,
+      1024
+    ],
+    "modifications": "Re-encoded for this atlas"
+  },
+  "mars": {
+    "file": "textures/mars.jpg",
+    "credit": "Caltech/JPL/USGS",
+    "source": "https://maps.jpl.nasa.gov/tmaps/mars.html",
+    "kind": "Viking orbiter mapped imagery",
+    "original": "https://maps.jpl.nasa.gov/tmaps/pix/mar0kuu2.jpg",
+    "rights": "https://www.jpl.nasa.gov/jpl-image-use-policy/",
+    "dimensions": [
+      1440,
+      720
+    ],
+    "originalDimensions": [
+      1440,
+      720
+    ],
+    "modifications": "Re-encoded for this atlas"
+  },
+  "jupiter": {
+    "file": "textures/jupiter.jpg",
+    "credit": "Seal, JPL/Caltech",
+    "source": "https://maps.jpl.nasa.gov/tmaps/jupiter.html",
+    "kind": "Representative Voyager/Galileo map; not current atmospheric conditions",
+    "original": "https://maps.jpl.nasa.gov/tmaps/pix/jup1vss2.jpg",
+    "rights": "https://www.jpl.nasa.gov/jpl-image-use-policy/",
+    "dimensions": [
+      1440,
+      720
+    ],
+    "originalDimensions": [
+      1440,
+      720
+    ],
+    "modifications": "Re-encoded for this atlas"
+  },
+  "moon": {
+    "file": "textures/moon.jpg",
+    "credit": "NASA Scientific Visualization Studio (Ernie Wright); Lunar Reconnaissance Orbiter Camera",
+    "source": "https://science.nasa.gov/svs/cgi-moon-kit/",
+    "kind": "LRO mapped color mosaic",
+    "original": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_2k.jpg",
+    "rights": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "dimensions": [
+      2048,
+      1024
+    ],
+    "originalDimensions": [
+      2048,
+      1024
+    ],
+    "modifications": "Re-encoded for this atlas"
+  }
+}

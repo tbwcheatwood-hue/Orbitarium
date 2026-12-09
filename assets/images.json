@@ -1,0 +1,406 @@
+{
+  "earth": {
+    "file": "images/earth.jpg",
+    "credit": "NASA",
+    "source": "https://www.jpl.nasa.gov/images/pia18033-earth/",
+    "kind": "VIIRS satellite image composite",
+    "original": "https://d2pn8kiwq2w21t.cloudfront.net/original_images/jpegPIA18033.jpg",
+    "rights": "https://www.jpl.nasa.gov/jpl-image-use-policy/",
+    "dimensions": [
+      3600,
+      3600
+    ],
+    "originalDimensions": [
+      8000,
+      8000
+    ],
+    "modifications": "Re-encoded for this atlas; resized"
+  },
+  "mercury": {
+    "file": "images/mercury.jpg",
+    "credit": "NASA/Johns Hopkins University Applied Physics Laboratory/Carnegie Institution of Washington",
+    "source": "https://science.nasa.gov/photojournal/mercury-in-color/",
+    "kind": "MESSENGER false-color visible/infrared observation",
+    "original": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia10/pia10189/PIA10189.jpg?fit=clip&h=1800&w=1800",
+    "rights": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "dimensions": [
+      1800,
+      1800
+    ],
+    "originalDimensions": [
+      1800,
+      1800
+    ],
+    "modifications": "Re-encoded for this atlas"
+  },
+  "venus": {
+    "file": "images/venus.jpg",
+    "credit": "NASA/JPL-Caltech",
+    "source": "https://science.nasa.gov/image-detail/venus-mariner-10-pia23791-fig2-2/",
+    "kind": "Mariner 10 spacecraft image",
+    "original": "https://science.nasa.gov/wp-content/uploads/2024/03/venus-mariner-10-pia23791-fig2.jpg",
+    "rights": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "dimensions": [
+      1096,
+      1096
+    ],
+    "originalDimensions": [
+      1096,
+      1096
+    ],
+    "modifications": "Re-encoded for this atlas"
+  },
+  "mars": {
+    "file": "images/mars.jpg",
+    "credit": "NASA/JPL",
+    "source": "https://science.nasa.gov/mars/resources/viking-mission-resources/",
+    "kind": "Viking orbiter image mosaic",
+    "original": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia00/pia00407/PIA00407.jpg?fit=clip&h=1024&w=1024",
+    "rights": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "originalDimensions": [
+      1024,
+      1024
+    ],
+    "modifications": "Re-encoded for this atlas"
+  },
+  "jupiter": {
+    "file": "images/jupiter.jpg",
+    "credit": "NASA/JPL/Space Science Institute",
+    "source": "https://www.jpl.nasa.gov/images/pia04866-cassini-jupiter-portrait/",
+    "kind": "Cassini true-color image mosaic",
+    "original": "https://d2pn8kiwq2w21t.cloudfront.net/original_images/jpegPIA04866.jpg",
+    "rights": "https://www.jpl.nasa.gov/jpl-image-use-policy/",
+    "dimensions": [
+      1920,
+      2400
+    ],
+    "originalDimensions": [
+      1920,
+      2400
+    ],
+    "modifications": "Re-encoded for this atlas"
+  },
+  "saturn": {
+    "file": "images/saturn.jpg",
+    "credit": "NASA/JPL-Caltech/Space Science Institute",
+    "source": "https://www.jpl.nasa.gov/images/pia17218-a-farewell-to-saturn/",
+    "kind": "Cassini natural-color image mosaic",
+    "original": "https://d2pn8kiwq2w21t.cloudfront.net/original_images/jpegPIA17218.jpg",
+    "rights": "https://www.jpl.nasa.gov/jpl-image-use-policy/",
+    "dimensions": [
+      3600,
+      1500
+    ],
+    "originalDimensions": [
+      6000,
+      2500
+    ],
+    "modifications": "Re-encoded for this atlas; resized"
+  },
+  "uranus": {
+    "file": "images/uranus.jpg",
+    "credit": "NASA/JPL-Caltech",
+    "source": "https://science.nasa.gov/image-detail/amf-pia18182/",
+    "kind": "Voyager 2 spacecraft image",
+    "original": "https://images-assets.nasa.gov/image/PIA18182/PIA18182~orig.jpg",
+    "rights": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "dimensions": [
+      1720,
+      1720
+    ],
+    "originalDimensions": [
+      1720,
+      1720
+    ],
+    "modifications": "Re-encoded for this atlas"
+  },
+  "neptune": {
+    "file": "images/neptune.jpg",
+    "credit": "NASA/JPL",
+    "source": "https://science.nasa.gov/photojournal/neptune-full-disk/",
+    "kind": "Voyager 2 color synthesized from green and orange filters",
+    "original": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia00/pia00046/PIA00046.jpg?fit=clip&h=1800&w=1800",
+    "rights": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "dimensions": [
+      1800,
+      1800
+    ],
+    "originalDimensions": [
+      1800,
+      1800
+    ],
+    "modifications": "Re-encoded for this atlas"
+  },
+  "pluto": {
+    "file": "images/pluto.jpg",
+    "credit": "NASA/Johns Hopkins University Applied Physics Laboratory/Southwest Research Institute",
+    "source": "https://science.nasa.gov/image-detail/color-image-of-pluto-pia20291-2/",
+    "kind": "New Horizons spacecraft color image",
+    "original": "https://science.nasa.gov/wp-content/uploads/2023/06/color-image-of-pluto-pia20291-1.jpg",
+    "rights": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "originalDimensions": [
+      1024,
+      1024
+    ],
+    "modifications": "Re-encoded for this atlas"
+  },
+  "sun": {
+    "file": "images/sun.jpg",
+    "credit": "NASA/SDO; NASA Scientific Visualization Studio",
+    "source": "https://science.nasa.gov/svs/the-active-sun-from-sdo-171-angstroms/",
+    "kind": "SDO/AIA 171 Å extreme-ultraviolet observation (display color assigned)",
+    "original": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a003900/a003980/SDOAIA171A_Jewelbox-01000.jpg",
+    "rights": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "dimensions": [
+      3600,
+      3600
+    ],
+    "originalDimensions": [
+      4096,
+      4096
+    ],
+    "modifications": "Re-encoded for this atlas; resized"
+  },
+  "m31": {
+    "file": "images/m31.jpg",
+    "credit": "NASA, ESA, R. van der Marel and T. Brown (STScI), and the Digitized Sky Survey. Acknowledgment: Davide De Martin (ESA/Hubble)",
+    "source": "https://esahubble.org/images/opo1220k/",
+    "kind": "Ground-based optical observation collage",
+    "original": "https://cdn.esahubble.org/archives/images/large/opo1220k.jpg",
+    "rights": "https://esahubble.org/public/copyright/",
+    "dimensions": [
+      3000,
+      2400
+    ],
+    "originalDimensions": [
+      3000,
+      2400
+    ],
+    "modifications": "Re-encoded for this atlas"
+  },
+  "m51": {
+    "file": "images/m51.jpg",
+    "credit": "NASA, ESA, S. Beckwith (STScI), and The Hubble Heritage Team (STScI/AURA)",
+    "source": "https://esahubble.org/images/heic0506a/",
+    "kind": "Hubble ACS observation mosaic (optical and near-infrared)",
+    "original": "https://cdn.esahubble.org/archives/images/publicationjpg/heic0506a.jpg",
+    "rights": "https://esahubble.org/public/copyright/",
+    "dimensions": [
+      3600,
+      2498
+    ],
+    "originalDimensions": [
+      4000,
+      2776
+    ],
+    "modifications": "Re-encoded for this atlas; resized"
+  },
+  "m104": {
+    "file": "images/m104.jpg",
+    "credit": "ESA/Hubble & NASA, K. Noll",
+    "source": "https://esahubble.org/images/heic2506a/",
+    "kind": "Hubble observation mosaic",
+    "original": "https://cdn.esahubble.org/archives/images/publicationjpg/heic2506a.jpg",
+    "rights": "https://esahubble.org/public/copyright/",
+    "dimensions": [
+      3600,
+      2131
+    ],
+    "originalDimensions": [
+      4000,
+      2368
+    ],
+    "modifications": "Re-encoded for this atlas; resized"
+  },
+  "hip-65426-b": {
+    "file": "images/hip-65426-b.jpg",
+    "credit": "NASA/ESA/CSA, A Carter (UCSC), the ERS 1386 team, and A. Pagan (STScI)",
+    "source": "https://esawebb.org/images/HIP-65426b/",
+    "kind": "Webb infrared direct-imaging figure; panel colors assigned, star masked",
+    "original": "https://cdn.esawebb.org/archives/images/large/HIP-65426b.jpg",
+    "rights": "https://esawebb.org/copyright/",
+    "dimensions": [
+      1528,
+      1130
+    ],
+    "originalDimensions": [
+      1528,
+      1130
+    ],
+    "modifications": "Re-encoded for this atlas"
+  },
+  "moon": {
+    "file": "images/moon.jpg",
+    "credit": "NASA",
+    "source": "https://science.nasa.gov/resource/nearly-full-moon-from-apollo-8/",
+    "kind": "Apollo 8 photograph (1968-12-22)",
+    "original": "https://assets.science.nasa.gov/content/dam/science/psd/lunar-science/2023/08/39_as08_1000.jpg",
+    "rights": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "dimensions": [
+      1000,
+      1000
+    ],
+    "originalDimensions": [
+      1000,
+      1000
+    ],
+    "modifications": "Re-encoded for this atlas"
+  },
+  "m33": {
+    "file": "images/m33.jpg",
+    "credit": "NASA, ESA, and M. Durbin, J. Dalcanton, and B. F. Williams (University of Washington)",
+    "source": "https://esahubble.org/images/heic1901a/",
+    "kind": "Hubble ACS observation mosaic of central region and inner arms",
+    "original": "https://cdn.esahubble.org/archives/images/publicationjpg/heic1901a.jpg",
+    "rights": "https://esahubble.org/public/copyright/",
+    "dimensions": [
+      3200,
+      1801
+    ],
+    "originalDimensions": [
+      4000,
+      2251
+    ],
+    "modifications": "Re-encoded for this atlas; resized"
+  },
+  "milky-way": {
+    "file": "images/milky-way.jpg",
+    "credit": "ESO/VVV Survey/D. Minniti",
+    "source": "https://eso.org/public/images/galactic-centre-e/",
+    "kind": "VISTA survey infrared observation of our galaxy’s central region",
+    "original": "https://cdn.eso.org/images/large/galactic-centre-e.jpg",
+    "rights": "https://www.eso.org/public/outreach/copyright/",
+    "dimensions": [
+      2315,
+      938
+    ],
+    "originalDimensions": [
+      2315,
+      938
+    ],
+    "modifications": "Re-encoded for this atlas"
+  },
+  "black-hole": {
+    "file": "images/black-hole.jpg",
+    "credit": "EHT Collaboration",
+    "source": "https://www.eso.org/public/images/eso1907a/",
+    "kind": "M87* · Reconstructed 1.3 mm radio observation (not a visible-light photograph)",
+    "original": "https://cdn.eso.org/images/publicationjpg/eso1907a.jpg",
+    "rights": "https://www.eso.org/public/outreach/copyright/",
+    "dimensions": [
+      4000,
+      2330
+    ],
+    "modifications": "Unmodified ESO publication JPEG"
+  },
+  "hr-8799-b": {
+    "file": "images/hr-8799-b.jpg",
+    "credit": "NASA, ESA, CSA, STScI, W. Balmer (JHU), L. Pueyo (STScI), M. Perrin (STScI)",
+    "source": "https://esawebb.org/images/weic2504a/",
+    "kind": "Webb NIRCam direct images of HR 8799 system: the four planets are points of infrared light",
+    "original": "https://cdn.esawebb.org/archives/images/large/weic2504a.jpg",
+    "rights": "https://esawebb.org/copyright/",
+    "dimensions": [
+      718,
+      718
+    ],
+    "originalDimensions": [
+      718,
+      718
+    ],
+    "modifications": "Re-encoded for this atlas"
+  },
+  "cosmic-cliffs": {
+    "file": "images/cosmic-cliffs.jpg",
+    "credit": "NASA, ESA, CSA, and STScI",
+    "source": "https://esawebb.org/images/weic2205a/",
+    "kind": "Webb NIRCam infrared observation (display colors assigned)",
+    "original": "https://cdn.esawebb.org/archives/images/publicationjpg/weic2205a.jpg",
+    "rights": "https://esawebb.org/copyright/",
+    "dimensions": [
+      2300,
+      1332
+    ],
+    "originalDimensions": [
+      4000,
+      2317
+    ],
+    "modifications": "Re-encoded for this atlas; resized"
+  },
+  "pillars-of-creation": {
+    "file": "images/pillars-of-creation.jpg",
+    "credit": "NASA, ESA, CSA, STScI, J. DePasquale (STScI), A. Pagan (STScI), A. M. Koekemoer (STScI)",
+    "source": "https://esawebb.org/images/pillarsofcreation_composite/",
+    "kind": "Webb NIRCam + MIRI infrared composite (display colors assigned)",
+    "original": "https://cdn.esawebb.org/archives/images/publicationjpg/pillarsofcreation_composite.jpg",
+    "rights": "https://esawebb.org/copyright/",
+    "dimensions": [
+      2300,
+      2153
+    ],
+    "originalDimensions": [
+      4000,
+      3745
+    ],
+    "modifications": "Re-encoded for this atlas; resized"
+  },
+  "m101": {
+    "file": "images/m101.jpg",
+    "credit": "European Space Agency & NASA. Hubble data: K.D. Kuntz (GSFC), F. Bresolin (University of Hawaii), J. Trauger (JPL), J. Mould (NOAO), and Y.-H. Chu (University of Illinois, Urbana). Processing: Davide De Martin (ESA/Hubble). Ground-based images: Canada-France-Hawaii Telescope/J.-C. Cuillandre/Coelum; George Jacoby, Bruce Bohannan, Mark Hanna/NOAO/AURA/NSF.",
+    "source": "https://esahubble.org/images/heic0602a/",
+    "kind": "Hubble and ground-based optical observation mosaic",
+    "original": "https://cdn.esahubble.org/archives/images/publicationjpg/heic0602a.jpg",
+    "rights": "https://esahubble.org/public/copyright/",
+    "dimensions": [
+      2300,
+      1798
+    ],
+    "originalDimensions": [
+      4000,
+      3127
+    ],
+    "modifications": "Re-encoded for this atlas; resized"
+  },
+  "m87": {
+    "file": "images/m87.jpg",
+    "credit": "ESO",
+    "source": "https://www.eso.org/public/images/m87-bluejet/",
+    "kind": "Very Large Telescope visible-light observation of M87 and its nuclear jet",
+    "original": "https://cdn.eso.org/images/publicationjpg/m87-bluejet.jpg",
+    "rights": "https://www.eso.org/public/outreach/copyright/",
+    "dimensions": [
+      2300,
+      1505
+    ],
+    "originalDimensions": [
+      4000,
+      2618
+    ],
+    "modifications": "Re-encoded for this atlas; resized"
+  },
+  "ceres": {
+    "file": "images/ceres.jpg",
+    "credit": "NASA/JPL-Caltech/UCLA/MPS/DLR/IDA",
+    "source": "https://www.jpl.nasa.gov/images/pia21079-ceres-in-color/",
+    "kind": "Dawn framing-camera composite approximating visible colors",
+    "original": "https://d2pn8kiwq2w21t.cloudfront.net/original_images/jpegPIA21079.jpg",
+    "rights": "https://www.jpl.nasa.gov/jpl-image-use-policy/",
+    "dimensions": [
+      1024,
+      1024
+    ],
+    "originalDimensions": [
+      1024,
+      1024
+    ],
+    "modifications": "Re-encoded for this atlas"
+  }
+}

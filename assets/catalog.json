@@ -1,0 +1,719 @@
+[
+  {
+    "id": "sun",
+    "name": "Sun",
+    "group": "Solar System",
+    "summary": "Our neighborhood star contains nearly all the Solar System’s mass; sunlight takes about eight minutes to reach Earth.",
+    "color": "#ffb553",
+    "facts": {
+      "Class": "G-type main-sequence star",
+      "Mean radius (rounded)": "695,700 km",
+      "Position": "Solar System center"
+    },
+    "sources": [
+      {
+        "label": "NASA Science · Sun Facts",
+        "url": "https://science.nasa.gov/sun/facts/"
+      },
+      {
+        "label": "NASA Science · Universe glossary",
+        "url": "https://science.nasa.gov/universe/glossary/"
+      }
+    ]
+  },
+  {
+    "id": "mercury",
+    "name": "Mercury",
+    "group": "Solar System",
+    "summary": "The innermost planet is small, cratered and travels around the Sun in about 88 Earth days.",
+    "color": "#a4a3a5",
+    "facts": {
+      "Class": "Terrestrial planet",
+      "Mean radius (rounded)": "2,440 km",
+      "Orbit scale": "0.387 AU"
+    },
+    "sources": [
+      {
+        "label": "NASA Science · Mercury Facts",
+        "url": "https://science.nasa.gov/mercury/facts/"
+      },
+      {
+        "label": "NASA Science · Solar System Sizes",
+        "url": "https://science.nasa.gov/resource/solar-system-sizes/"
+      },
+      {
+        "label": "NASA/JPL · Approximate Planet Positions",
+        "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+      }
+    ]
+  },
+  {
+    "id": "venus",
+    "name": "Venus",
+    "group": "Solar System",
+    "summary": "Thick clouds hide a rocky surface. An intense greenhouse effect makes Venus hotter at its surface than Mercury.",
+    "color": "#d5ad7a",
+    "facts": {
+      "Class": "Terrestrial planet",
+      "Mean radius (rounded)": "6,052 km",
+      "Orbit scale": "0.723 AU"
+    },
+    "sources": [
+      {
+        "label": "NASA Science · Venus Facts",
+        "url": "https://science.nasa.gov/venus/facts/"
+      },
+      {
+        "label": "NASA Science · Solar System Sizes",
+        "url": "https://science.nasa.gov/resource/solar-system-sizes/"
+      },
+      {
+        "label": "NASA/JPL · Approximate Planet Positions",
+        "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+      }
+    ]
+  },
+  {
+    "id": "earth",
+    "name": "Earth",
+    "group": "Solar System",
+    "summary": "Liquid oceans cover most of Earth’s surface. It is the only world so far known to support life.",
+    "color": "#60aaf5",
+    "facts": {
+      "Class": "Terrestrial planet",
+      "Mean radius (rounded)": "6,371 km",
+      "Orbit scale": "1.000 AU",
+      "Model reference": "JPL orbit uses the Earth–Moon barycenter as an approximation for Earth’s heliocentric motion."
+    },
+    "sources": [
+      {
+        "label": "NASA Science · Earth Facts",
+        "url": "https://science.nasa.gov/earth/facts/"
+      },
+      {
+        "label": "NASA Science · Solar System Sizes",
+        "url": "https://science.nasa.gov/resource/solar-system-sizes/"
+      },
+      {
+        "label": "NASA/JPL · Approximate Planet Positions",
+        "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+      }
+    ]
+  },
+  {
+    "id": "moon",
+    "name": "Moon",
+    "group": "Solar System",
+    "summary": "The Moon’s phases show how much of its sunlit half we see. An eclipse instead requires the Sun, Earth and Moon to line up.",
+    "color": "#cacbd1",
+    "facts": {
+      "Class": "Natural satellite of Earth",
+      "Mean radius (rounded)": "1,737 km",
+      "Mean orbital distance": "384,400 km from Earth, on average",
+      "Orbital period": "About 27.3 days relative to the stars"
+    },
+    "sources": [
+      {
+        "label": "NASA Science · Moon Facts",
+        "url": "https://science.nasa.gov/moon/facts/"
+      },
+      {
+        "label": "NASA Basics of Space Flight · Solar System",
+        "url": "https://science.nasa.gov/learn/basics-of-space-flight/chapter1-2/"
+      }
+    ]
+  },
+  {
+    "id": "mars",
+    "name": "Mars",
+    "group": "Solar System",
+    "summary": "Iron-rich dust colors this rocky world. Dry channels and ancient lake deposits retain evidence that liquid water once flowed there.",
+    "color": "#cf7050",
+    "facts": {
+      "Class": "Terrestrial planet",
+      "Mean radius (rounded)": "3,390 km",
+      "Orbit scale": "1.524 AU"
+    },
+    "sources": [
+      {
+        "label": "NASA Science · Mars Facts",
+        "url": "https://science.nasa.gov/mars/facts/"
+      },
+      {
+        "label": "NASA Science · Solar System Sizes",
+        "url": "https://science.nasa.gov/resource/solar-system-sizes/"
+      },
+      {
+        "label": "NASA/JPL · Approximate Planet Positions",
+        "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+      }
+    ]
+  },
+  {
+    "id": "jupiter",
+    "name": "Jupiter",
+    "group": "Solar System",
+    "summary": "The largest planet has bands of fast-moving clouds. Its Great Red Spot is a long-lived storm, not a surface feature.",
+    "color": "#e1b49d",
+    "facts": {
+      "Class": "Gas giant",
+      "Mean radius (rounded)": "69,911 km",
+      "Orbit scale": "5.203 AU"
+    },
+    "sources": [
+      {
+        "label": "NASA Science · Jupiter Facts",
+        "url": "https://science.nasa.gov/jupiter/facts/"
+      },
+      {
+        "label": "NASA Science · Solar System Sizes",
+        "url": "https://science.nasa.gov/resource/solar-system-sizes/"
+      },
+      {
+        "label": "NASA/JPL · Approximate Planet Positions",
+        "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+      }
+    ]
+  },
+  {
+    "id": "saturn",
+    "name": "Saturn",
+    "group": "Solar System",
+    "summary": "The main rings consist chiefly of water-ice particles orbiting the planet, rather than narrow solid bands.",
+    "color": "#ead6a3",
+    "facts": {
+      "Class": "Gas giant",
+      "Mean radius (rounded)": "58,232 km",
+      "Orbit scale": "9.537 AU"
+    },
+    "sources": [
+      {
+        "label": "NASA Science · Saturn Facts",
+        "url": "https://science.nasa.gov/saturn/facts/"
+      },
+      {
+        "label": "NASA Science · Solar System Sizes",
+        "url": "https://science.nasa.gov/resource/solar-system-sizes/"
+      },
+      {
+        "label": "NASA/JPL · Approximate Planet Positions",
+        "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+      }
+    ]
+  },
+  {
+    "id": "uranus",
+    "name": "Uranus",
+    "group": "Solar System",
+    "summary": "An extreme tilt puts Uranus nearly on its side, giving it unusual seasons as it orbits the Sun.",
+    "color": "#91dfdf",
+    "facts": {
+      "Class": "Ice giant",
+      "Mean radius (rounded)": "25,362 km",
+      "Orbit scale": "19.189 AU"
+    },
+    "sources": [
+      {
+        "label": "NASA Science · Uranus Facts",
+        "url": "https://science.nasa.gov/uranus/facts/"
+      },
+      {
+        "label": "NASA Science · Solar System Sizes",
+        "url": "https://science.nasa.gov/resource/solar-system-sizes/"
+      },
+      {
+        "label": "NASA/JPL · Approximate Planet Positions",
+        "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+      }
+    ]
+  },
+  {
+    "id": "neptune",
+    "name": "Neptune",
+    "group": "Solar System",
+    "summary": "The farthest of the eight recognized planets is a cold, windy world with clouds above a deep atmosphere.",
+    "color": "#648ce0",
+    "facts": {
+      "Class": "Ice giant",
+      "Mean radius (rounded)": "24,622 km",
+      "Orbit scale": "30.070 AU"
+    },
+    "sources": [
+      {
+        "label": "NASA Science · Neptune Facts",
+        "url": "https://science.nasa.gov/neptune/facts/"
+      },
+      {
+        "label": "NASA Science · Solar System Sizes",
+        "url": "https://science.nasa.gov/resource/solar-system-sizes/"
+      },
+      {
+        "label": "NASA/JPL · Approximate Planet Positions",
+        "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html"
+      }
+    ]
+  },
+  {
+    "id": "pluto",
+    "name": "Pluto",
+    "group": "Solar System",
+    "summary": "New Horizons found mountains of water ice and large deposits of nitrogen ice on this Kuiper Belt world.",
+    "color": "#d3ad90",
+    "facts": {
+      "Class": "Dwarf planet",
+      "Mean radius (rounded)": "1,188 km",
+      "Orbit scale": "About 39 AU from the Sun",
+      "Display note": "Catalog record; no precise orbit is implied."
+    },
+    "sources": [
+      {
+        "label": "NASA Science · Pluto Facts",
+        "url": "https://science.nasa.gov/dwarf-planets/pluto/facts/"
+      },
+      {
+        "label": "NASA Science · Solar System Sizes",
+        "url": "https://science.nasa.gov/resource/solar-system-sizes/"
+      },
+      {
+        "label": "NASA Science · Sizes and Locations",
+        "url": "https://science.nasa.gov/solar-system/planets/planet-sizes-and-locations-in-our-solar-system/"
+      }
+    ]
+  },
+  {
+    "id": "ceres",
+    "name": "Ceres",
+    "group": "Solar System",
+    "summary": "Ceres is the largest body in the main asteroid belt. Dawn found unusually bright salt deposits in the crater Occator.",
+    "color": "#a6abab",
+    "facts": {
+      "Class": "Dwarf planet",
+      "Mean radius (rounded)": "About 470 km",
+      "Orbit scale": "About 2.8 AU from the Sun",
+      "Display note": "Catalog record; no precise orbit is implied."
+    },
+    "sources": [
+      {
+        "label": "NASA Science · Ceres Facts",
+        "url": "https://science.nasa.gov/dwarf-planets/ceres/facts/"
+      },
+      {
+        "label": "NASA Science · Sizes and Locations",
+        "url": "https://science.nasa.gov/solar-system/planets/planet-sizes-and-locations-in-our-solar-system/"
+      }
+    ]
+  },
+  {
+    "id": "proxima-centauri-b",
+    "name": "Proxima Centauri b",
+    "group": "Exoplanets",
+    "summary": "Proxima Centauri’s shifts in spectral lines reveal a nearby planet. Its minimum mass can be inferred from the wobble, but the method does not show its surface.",
+    "color": "#f69a86",
+    "distance_ly": 4.244,
+    "ra_deg": 217.429,
+    "dec_deg": -62.679,
+    "facts": {
+      "Discovery method": "Radial velocity",
+      "Discovery announced": "2016",
+      "Host-system distance": "~4.24 light-years (1.30119 +0.00034/−0.00035 pc)",
+      "Orbital period (rounded)": "~11.2 days",
+      "Visual interpretation": "Inferred from observations; any 3D appearance is illustrative."
+    },
+    "sources": [
+      {
+        "label": "NASA Science · Exoplanet Catalog",
+        "url": "https://science.nasa.gov/exoplanet-catalog/proxima-centauri-b/"
+      },
+      {
+        "label": "NASA Exoplanet Archive · Host & Measurements",
+        "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Proxima"
+      }
+    ]
+  },
+  {
+    "id": "51-pegasi-b",
+    "name": "51 Pegasi b",
+    "group": "Exoplanets",
+    "summary": "The first planet discovered orbiting a Sun-like star is a hot Jupiter. Its short orbit overturned expectations about where giant planets could be found.",
+    "color": "#ef9c75",
+    "distance_ly": 50.43,
+    "ra_deg": 344.3675,
+    "dec_deg": 20.7691,
+    "facts": {
+      "Discovery method": "Radial velocity",
+      "Discovery announced": "1995",
+      "Host-system distance": "~50.4 light-years (15.4614 ± 0.0297 pc)",
+      "Orbital period (rounded)": "~4.23 days",
+      "Visual interpretation": "Inferred from observations; any 3D appearance is illustrative."
+    },
+    "sources": [
+      {
+        "label": "NASA Science · Exoplanet Catalog",
+        "url": "https://science.nasa.gov/exoplanet-catalog/51-pegasi-b/"
+      },
+      {
+        "label": "NASA Exoplanet Archive · Host & Measurements",
+        "url": "https://exoplanetarchive.ipac.caltech.edu/overview/51%20Peg"
+      }
+    ]
+  },
+  {
+    "id": "trappist-1-e",
+    "name": "TRAPPIST-1 e",
+    "group": "Exoplanets",
+    "summary": "One of seven known planets around a cool red dwarf. Its orbit is in the system’s habitable zone, but that does not establish an atmosphere, oceans or life.",
+    "color": "#91c4b6",
+    "distance_ly": 40,
+    "ra_deg": 346.6264,
+    "dec_deg": -5.0435,
+    "facts": {
+      "Discovery method": "Transit",
+      "Discovery announced": "2017",
+      "Host-system distance": "About 40 light-years",
+      "Orbital period (rounded)": "~6.10 days",
+      "Visual interpretation": "Inferred from observations; any 3D appearance is illustrative."
+    },
+    "sources": [
+      {
+        "label": "NASA Science · Exoplanet Catalog",
+        "url": "https://science.nasa.gov/exoplanet-catalog/trappist-1-e/"
+      },
+      {
+        "label": "NASA Exoplanet Archive · Host & Measurements",
+        "url": "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1"
+      },
+      {
+        "label": "NASA Science · TRAPPIST-1 system",
+        "url": "https://science.nasa.gov/exoplanets/trappist1/"
+      }
+    ]
+  },
+  {
+    "id": "kepler-186-f",
+    "name": "Kepler-186 f",
+    "group": "Exoplanets",
+    "summary": "An Earth-size planet transiting a red dwarf. This was the first Earth-size planet discovered in another star’s habitable zone; its surface conditions are not established.",
+    "color": "#7da6d7",
+    "distance_ly": 579.3,
+    "facts": {
+      "Discovery method": "Transit",
+      "Discovery announced": "2014",
+      "Host-system distance": "~579 light-years (177.594 ± 0.774 pc)",
+      "Orbital period (rounded)": "~130 days",
+      "Visual interpretation": "Inferred from observations; any 3D appearance is illustrative."
+    },
+    "sources": [
+      {
+        "label": "NASA Science · Exoplanet Catalog",
+        "url": "https://science.nasa.gov/exoplanet-catalog/kepler-186-f/"
+      },
+      {
+        "label": "NASA Exoplanet Archive · Host & Measurements",
+        "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-186"
+      }
+    ],
+    "ra_deg": 298.6527,
+    "dec_deg": 43.955
+  },
+  {
+    "id": "kepler-16-b",
+    "name": "Kepler-16 b",
+    "group": "Exoplanets",
+    "summary": "This giant planet circles a pair of stars. The Kepler telescope observed additional dips in light beyond the two stars’ regular eclipses.",
+    "color": "#d7a66c",
+    "distance_ly": 245,
+    "facts": {
+      "Discovery method": "Transit",
+      "Discovery announced": "2011",
+      "Host-system distance": "About 245 light-years",
+      "Orbital period (rounded)": "~229 days",
+      "Visual interpretation": "Inferred from observations; any 3D appearance is illustrative."
+    },
+    "sources": [
+      {
+        "label": "NASA Science · Exoplanet Catalog",
+        "url": "https://science.nasa.gov/exoplanet-catalog/kepler-16b/"
+      },
+      {
+        "label": "NASA Exoplanet Archive · Host & Measurements",
+        "url": "https://exoplanetarchive.ipac.caltech.edu/overview/Kepler-16"
+      },
+      {
+        "label": "NASA Science · Kepler-16 b Explained",
+        "url": "https://science.nasa.gov/exoplanets/other-stars-other-worlds/kepler-16-b-almost-a-real-life-tatooine/"
+      }
+    ],
+    "ra_deg": 289.0758,
+    "dec_deg": 51.7572
+  },
+  {
+    "id": "hr-8799-b",
+    "name": "HR 8799 b",
+    "group": "Exoplanets",
+    "summary": "A young giant planet seen as a point beside a bright star in processed infrared observations. Even direct imaging here does not resolve a planetary surface.",
+    "color": "#e6a57d",
+    "distance_ly": 134.52,
+    "ra_deg": 346.8702,
+    "dec_deg": 21.134,
+    "facts": {
+      "Discovery method": "Direct imaging",
+      "Discovery announced": "2008",
+      "Host-system distance": "~135 light-years (41.2441 +0.1515/−0.1505 pc)",
+      "Visual interpretation": "Unresolved measured light in source imagery; any 3D planet is illustrative."
+    },
+    "sources": [
+      {
+        "label": "NASA Science · Exoplanet Catalog",
+        "url": "https://science.nasa.gov/exoplanet-catalog/hr-8799-b/"
+      },
+      {
+        "label": "NASA Exoplanet Archive · Host & Measurements",
+        "url": "https://exoplanetarchive.ipac.caltech.edu/overview/HR%208799"
+      },
+      {
+        "label": "NASA · Webb NIRCam Observation",
+        "url": "https://science.nasa.gov/asset/webb/hr-8799-nircam-image/"
+      }
+    ]
+  },
+  {
+    "id": "m31",
+    "name": "Andromeda Galaxy (M31)",
+    "group": "Galaxies",
+    "summary": "Largest neighboring spiral in the Local Group. Resolved stars and dust lanes make Andromeda useful for understanding how spiral galaxies assemble.",
+    "color": "#a6b1ff",
+    "distance_ly": 2500000,
+    "ra_deg": 10.6848,
+    "dec_deg": 41.2691,
+    "facts": {
+      "Class": "Spiral galaxy",
+      "Distance from Earth": "Approximately 2.5 million light-years (rounded NASA estimate)",
+      "Sky direction": "Approximate ICRS/J2000 center; not a physical size or orientation."
+    },
+    "sources": [
+      {
+        "label": "NASA/ESA Hubble · Messier Catalog",
+        "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/"
+      },
+      {
+        "label": "CDS SIMBAD · Position / Identifiers",
+        "url": "https://simbad.u-strasbg.fr/simbad/sim-id?Ident=M+31"
+      },
+      {
+        "label": "NASA/ESA Hubble · Photographic Mosaic",
+        "url": "https://science.nasa.gov/asset/hubble/hubble-m31-phatphast-mosaic/"
+      }
+    ]
+  },
+  {
+    "id": "m33",
+    "name": "Triangulum Galaxy (M33)",
+    "group": "Galaxies",
+    "summary": "The third-largest member of the Local Group contains NGC 604, a vast stellar nursery bright in light from ionized gas.",
+    "color": "#8bc0ff",
+    "distance_ly": 3000000,
+    "ra_deg": 23.4621,
+    "dec_deg": 30.6602,
+    "facts": {
+      "Class": "Spiral galaxy",
+      "Distance from Earth": "Approximately 3 million light-years (rounded NASA estimate)",
+      "Sky direction": "Approximate ICRS/J2000 center; not a physical size or orientation."
+    },
+    "sources": [
+      {
+        "label": "NASA/ESA Hubble · Messier Catalog",
+        "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-33/"
+      },
+      {
+        "label": "CDS SIMBAD · Position / Identifiers",
+        "url": "https://simbad.u-strasbg.fr/simbad/sim-id?Ident=M+33"
+      }
+    ]
+  },
+  {
+    "id": "m51",
+    "name": "Whirlpool Galaxy (M51)",
+    "group": "Galaxies",
+    "summary": "Seen nearly face-on, the Whirlpool’s spiral arms are easy to trace. A neighboring galaxy interacts with it gravitationally.",
+    "color": "#c4a0f5",
+    "distance_ly": 31000000,
+    "ra_deg": 202.4696,
+    "dec_deg": 47.1952,
+    "facts": {
+      "Class": "Interacting spiral galaxy",
+      "Distance from Earth": "Approximately 31 million light-years (rounded NASA estimate)",
+      "Sky direction": "Approximate ICRS/J2000 center; not a physical size or orientation."
+    },
+    "sources": [
+      {
+        "label": "NASA/ESA Hubble · Messier Catalog",
+        "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-51/"
+      },
+      {
+        "label": "CDS SIMBAD · Position / Identifiers",
+        "url": "https://simbad.u-strasbg.fr/simbad/sim-id?Ident=M+51"
+      }
+    ]
+  },
+  {
+    "id": "m87",
+    "name": "Messier 87 (M87)",
+    "group": "Galaxies",
+    "summary": "A massive galaxy at the heart of the Virgo Cluster. A narrow jet emerges from near its central supermassive black hole.",
+    "color": "#f0c888",
+    "distance_ly": 54000000,
+    "ra_deg": 187.7059,
+    "dec_deg": 12.3911,
+    "facts": {
+      "Class": "Giant elliptical galaxy",
+      "Distance from Earth": "Approximately 54 million light-years (rounded NASA estimate)",
+      "Sky direction": "Approximate ICRS/J2000 center; not a physical size or orientation."
+    },
+    "sources": [
+      {
+        "label": "NASA/ESA Hubble · Messier Catalog",
+        "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-87/"
+      },
+      {
+        "label": "CDS SIMBAD · Position / Identifiers",
+        "url": "https://simbad.u-strasbg.fr/simbad/sim-id?Ident=M+87"
+      }
+    ]
+  },
+  {
+    "id": "m101",
+    "name": "Pinwheel Galaxy (M101)",
+    "group": "Galaxies",
+    "summary": "This nearby face-on spiral looks uneven; gravitational interactions with neighbors can distort arms and influence star formation.",
+    "color": "#95b3fb",
+    "distance_ly": 25000000,
+    "ra_deg": 210.8023,
+    "dec_deg": 54.3489,
+    "facts": {
+      "Class": "Spiral galaxy",
+      "Distance from Earth": "Approximately 25 million light-years (rounded NASA estimate)",
+      "Sky direction": "Approximate ICRS/J2000 center; not a physical size or orientation."
+    },
+    "sources": [
+      {
+        "label": "NASA/ESA Hubble · Messier Catalog",
+        "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-101/"
+      },
+      {
+        "label": "CDS SIMBAD · Position / Identifiers",
+        "url": "https://simbad.u-strasbg.fr/simbad/sim-id?Ident=M+101"
+      }
+    ]
+  },
+  {
+    "id": "m104",
+    "name": "Sombrero Galaxy (M104)",
+    "group": "Galaxies",
+    "summary": "A broad dark dust lane crosses the bright bulge. Viewing the disk at a low angle gives this galaxy its distinctive silhouette.",
+    "color": "#d9b791",
+    "distance_ly": 30000000,
+    "ra_deg": 189.9976,
+    "dec_deg": -11.6231,
+    "facts": {
+      "Class": "Disk galaxy with a large bulge",
+      "Distance from Earth": "Approximately 30 million light-years (rounded NASA estimate)",
+      "Sky direction": "Approximate ICRS/J2000 center; not a physical size or orientation."
+    },
+    "sources": [
+      {
+        "label": "NASA/ESA Hubble · Messier Catalog",
+        "url": "https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-104/"
+      },
+      {
+        "label": "CDS SIMBAD · Position / Identifiers",
+        "url": "https://simbad.u-strasbg.fr/simbad/sim-id?Ident=M+104"
+      },
+      {
+        "label": "NASA/ESA Hubble · Sombrero Observation",
+        "url": "https://science.nasa.gov/asset/hubble/the-majestic-sombrero-galaxy-m104/"
+      }
+    ]
+  },
+  {
+    "id": "cosmic-cliffs",
+    "name": "Cosmic Cliffs (NGC 3324)",
+    "group": "Nebulae",
+    "summary": "An edge of a cavity in a star-forming region. Radiation and stellar winds shape the ridges. Webb’s infrared filters let observers see details that visible-light images miss.",
+    "color": "#e7a574",
+    "distance_ly": 7600,
+    "facts": {
+      "Class": "Star-forming region",
+      "Distance from Earth": "Roughly 7,600 light-years",
+      "Image interpretation": "Near-infrared observation; filter data are mapped to visible colors.",
+      "Sky direction": "Center of the referenced Webb image."
+    },
+    "sources": [
+      {
+        "label": "NASA/ESA/CSA Webb · NIRCam Image",
+        "url": "https://science.nasa.gov/asset/webb/cosmic-cliffs-in-the-carina-nebula-nircam-image/"
+      }
+    ],
+    "ra_deg": 159.2458,
+    "dec_deg": -58.6167
+  },
+  {
+    "id": "pillars-of-creation",
+    "name": "Pillars of Creation (M16)",
+    "group": "Nebulae",
+    "summary": "The Pillars of Creation are dense columns of gas and dust embedded in the Eagle Nebula. Visible and infrared observations show different material and stars.",
+    "color": "#dca1ad",
+    "distance_ly": 6500,
+    "facts": {
+      "Class": "Star-forming region within the Eagle Nebula",
+      "Distance from Earth": "Roughly 6,500 light-years",
+      "Image interpretation": "Near-infrared observation; filter data are mapped to visible colors.",
+      "Sky direction": "Center of the referenced Webb image."
+    },
+    "sources": [
+      {
+        "label": "NASA/ESA/CSA Webb · NIRCam Image",
+        "url": "https://science.nasa.gov/asset/webb/pillars-of-creation-nircam-image/"
+      },
+      {
+        "label": "NASA/ESA/CSA · Hubble and Webb Comparison",
+        "url": "https://science.nasa.gov/asset/webb/pillars-of-creation-hubble-and-webb-images-side-by-side/"
+      }
+    ],
+    "ra_deg": 274.7007,
+    "dec_deg": -13.8072
+  },
+  {
+    "id": "hip-65426-b",
+    "name": "HIP 65426 b",
+    "group": "Exoplanets",
+    "summary": "A giant exoplanet directly imaged by Webb in the infrared. The four panels show different filters, not the planet’s visible colors. The planet’s light is separated from the brighter host star by blocking starlight.",
+    "facts": {
+      "Detection": "Direct imaging",
+      "What the picture measures": "Infrared light in four filters",
+      "3D map": "Catalog-only entry"
+    },
+    "sources": [
+      {
+        "label": "ESA/Webb image and instrument notes",
+        "url": "https://esawebb.org/images/HIP-65426b/"
+      }
+    ]
+  },
+  {
+    "id": "milky-way",
+    "name": "Milky Way · Galactic center",
+    "group": "Galaxies",
+    "summary": "We look toward our galaxy’s center from inside it. This VISTA infrared observation peers through some dust and resolves a dense field of stars; it is not an external portrait of the Milky Way.",
+    "facts": {
+      "Perspective": "View from inside the Milky Way",
+      "Instrument": "VISTA infrared survey telescope",
+      "3D map": "Catalog-only entry"
+    },
+    "sources": [
+      {
+        "label": "ESO source image and credit",
+        "url": "https://eso.org/public/images/galactic-centre-e/"
+      }
+    ]
+  }
+]

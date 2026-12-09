@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Orbitarium
+Comment=Universe atlas and astrophysics lab
+Exec=orbitarium
+Icon=orbitarium
+Terminal=false
+Categories=Education;Astronomy;Science;

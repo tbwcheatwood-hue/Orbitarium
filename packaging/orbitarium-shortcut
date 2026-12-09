@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+command -v orbitarium >/dev/null 2>&1 && [ -f /usr/share/applications/orbitarium.desktop ] || {
+    echo "Orbitarium is not installed." >&2
+    exit 2
+}
+folder=$(xdg-user-dir DESKTOP 2>/dev/null || true)
+[ -n "$folder" ] && [ "$folder" != "$HOME" ] || folder="$HOME/Desktop"
+mkdir -p "$folder"
+target="$folder/Orbitarium.desktop"
+if [ -L "$target" ]; then echo "Existing symbolic link left untouched."; exit 1; fi
+if [ -e "$target" ]; then
+    cmp -s "$target" /usr/share/applications/orbitarium.desktop || { echo "An existing desktop file was left untouched."; exit 1; }
+else
+    install -m755 /usr/share/applications/orbitarium.desktop "$target"
+fi
+if command -v gio >/dev/null 2>&1; then gio set "$target" metadata::trusted true 2>/dev/null || true; fi
+printf '%s\n' "$target"
