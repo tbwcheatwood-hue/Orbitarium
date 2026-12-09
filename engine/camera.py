@@ -47,6 +47,7 @@ class Camera:
         self.fly_pitch = -0.38
         self.fly_roll = 0.0
         self.speed_multiplier = 1.0
+        self.speed_base = 1.0
         self._saved = None
 
     # -- orbit helpers ---------------------------------------------------
@@ -174,7 +175,7 @@ class Camera:
         self.fly_pitch = m.clamp(self.fly_pitch - look[1] * 0.0045, -1.5, 1.5)
         forward, right, up = m.camera_basis(self.fly_yaw, self.fly_pitch, self.fly_roll)
         nearest = max(float(nearest), 1e-6)
-        base = 0.16 * (1.0 + math.log1p(nearest * 12.0))
+        base = 0.16 * self.speed_base * (1.0 + math.log1p(nearest * 12.0))
         speed = base * self.speed_multiplier * (4.0 if "shift" in keys else 1.0)
         move = [0.0, 0.0, 0.0]
         for key, vector in (("w", forward), ("s", m.mul(forward, -1)),
@@ -192,7 +193,7 @@ class Camera:
 
     def fly_speed(self, nearest):
         nearest = max(float(nearest), 1e-6)
-        return 0.16 * (1.0 + math.log1p(nearest * 12.0)) * self.speed_multiplier
+        return 0.16 * self.speed_base * (1.0 + math.log1p(nearest * 12.0)) * self.speed_multiplier
 
     def roll_to(self, angle):
         """Set free-flight roll, used by tests and Q/E arcs."""

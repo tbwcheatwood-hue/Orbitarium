@@ -11,6 +11,7 @@ import math
 from sim import ephemeris as eph
 from sim.ephemeris import AU_KM, compress
 from core.catalog import GROUPS
+from core.settings import Settings
 
 GALACTIC_POLE = eph.sky_unit(192.85948, 27.12825)
 GALACTIC_CENTER = eph.sky_unit(266.40499, -28.93617)
@@ -231,8 +232,9 @@ def _sandbox(scene, state, system, trails, catalog):
     _ = position_by_id
 
 
-def build_scene(state, catalog, system=None, trails=None):
+def build_scene(state, catalog, system=None, trails=None, settings=None):
     """Build the JSON-friendly scene document for the renderer."""
+    settings = settings or Settings()
     scene = {
         "version": 2,
         "mode": "solar",
@@ -254,7 +256,22 @@ def build_scene(state, catalog, system=None, trails=None):
         "paused": bool(state.paused),
         "caption": getattr(state, "caption", ""),
         "revision": state.revision,
-        "fov": 55.0,
+        "fov": float(settings.fov_deg),
+        "settings": {
+            "bloom": bool(settings.bloom),
+            "exposure": float(settings.exposure),
+            "bloom_strength": float(settings.bloom_strength),
+            "clouds": bool(settings.clouds),
+            "atmospheres": bool(settings.atmospheres),
+            "rings": bool(settings.rings),
+            "milky_way": bool(settings.milky_way),
+            "starfield": bool(settings.starfield),
+            "fov": float(settings.fov_deg),
+            "damping": float(settings.damping),
+            "mouse_sensitivity": float(settings.mouse_sensitivity),
+            "invert_y": bool(settings.invert_y),
+            "freefly_speed": float(settings.freefly_speed),
+        },
         "bodies": [],
         "lines": [],
         "trails": [],

@@ -28,6 +28,8 @@ audio device is missing.
   log-compressed distance for one continuous zoom from the Solar System to
   extragalactic space.
 - **Critically damped camera** and 6-DOF free flight.
+- **Persistent settings** for the atlas, timeline, 3D renderer, camera and
+  audio, with a tabbed live editor and safe JSON storage.
 - **Dark HUD**, fuzzy quick-jump palette, timeline, telemetry drawer,
   Earth-size comparison, procedural audio and guided tours.
 - **Optional local AI guide** that talks only to LM Studio or Ollama on the
@@ -131,6 +133,7 @@ install it again. The local QA build was refreshed this way.
 | Input | Action |
 | --- | --- |
 | `H` | Hide or show the whole HUD |
+| `Ctrl+,` | Open the tabbed Settings dialog |
 | `Ctrl+K` | Quick Jump fuzzy palette for objects and tours |
 | Drag / wheel / arrow keys | Orbit, zoom and nudge the live canvas |
 | Object index / search | Select and filter catalog entries |
@@ -151,6 +154,36 @@ install it again. The local QA build was refreshed this way.
 | Free-fly | Ask the 3D view for 6-DOF flight |
 | Hill / L-points | Show the two-body overlay in the sandbox |
 | Sound | Enable procedural ambience and UI tones; starts muted |
+
+### Settings
+
+The **Settings** button and `Ctrl+,` open a modal, tabbed editor. **Apply**
+changes the running atlas and 3D view; **OK** also closes the dialog;
+**Restore defaults** resets every tab after confirmation. Preferences are saved
+when you apply them and when the atlas closes.
+
+| Tab | Options |
+| --- | --- |
+| **General** | Start with the HUD, remember the last group and object, atlas object labels, atlas starfield, default group |
+| **Time** | Startup time rate and start-paused state |
+| **3D View** | Bloom, exposure, bloom strength, clouds, atmospheres, rings, Milky Way, background starfield |
+| **Camera** | Field of view, orbit damping, mouse sensitivity, inverted vertical look, free-fly base speed |
+| **Audio** | Start muted, master volume, ambience, interface tones, test tone |
+| **AI** | Enable the guide, default provider, LM Studio port, default model, optional token, connection test |
+| **About** | Settings-file location and keyboard reference |
+
+The renderer options travel inside the scene document, so an already-open 3D
+window changes without a restart. The settings file is validated on load;
+unknown, missing or out-of-range values fall back to safe defaults. A corrupt
+file is ignored rather than stopping the atlas.
+
+| Platform | Default settings file |
+| --- | --- |
+| Linux | `$XDG_CONFIG_HOME/orbitarium/settings.json`, normally `~/.config/orbitarium/settings.json` |
+| Windows | `%APPDATA%\orbitarium\settings.json` |
+
+Set `ORBITARIUM_SETTINGS` to use a different file. Nothing is written into the
+source tree.
 
 ### 3D view
 
@@ -261,6 +294,7 @@ OpenGL 3.3 driver.
 app.py                  thin Tk entrypoint
 core/
   catalog.py            catalog, physical data, textures, search
+  settings.py           validated persistent preferences
   state.py              shared application state and time presets
   scene.py              JSON scene document for the renderer
 sim/
@@ -278,6 +312,7 @@ ui/
   atlas.py              main Tk atlas
   hud.py                dark theme helpers
   palette.py            Ctrl+K fuzzy palette
+  settings.py           tabbed settings dialog
   telemetry.py          live telemetry and Earth-size comparison
   timeline.py           clock, scale and simulation controls
 assets/                 catalog, images, textures, studies
@@ -301,9 +336,10 @@ Run from the `Orbitarium` directory:
 ORBIT_GL_TEST=1 ./.venv/bin/python -m unittest test_shaders -v
 ```
 
-There are 66 tests. The default run skips the real-GL shader compile and needs a
+There are 78 tests. The default run skips the real-GL shader compile and needs a
 display for `test_atlas.test_native_window`. The GL run compiles the actual
-shaders on the current driver.
+shaders on the current driver. The settings tests use a temporary file and
+never touch your real preferences.
 
 The renderer has a timed smoke mode:
 
@@ -332,9 +368,11 @@ ImageTk bridge and `libgl1`.
 The guide is optional. No model runs inside Orbitarium and no catalog text
 leaves the machine unless the user asks for a guide.
 
-- **LM Studio:** OpenAI-compatible server on `127.0.0.1:1234`
+- **LM Studio:** OpenAI-compatible server on `127.0.0.1:1234`; change the
+  port, default model and optional token in **Settings > AI**
 - **Ollama:** API on `127.0.0.1:11434`
-- **Optional token:** bearer token for a protected local server
+- **Optional token:** bearer token for a protected local server; it is stored
+  as plain text in the local settings file (mode `600` on Linux)
 - **Model discovery:** the guide lists the models installed in the running
   server; select one from the dropdown
 - **Privacy:** requests use a literal loopback connection and do not follow
@@ -342,8 +380,10 @@ leaves the machine unless the user asks for a guide.
 - **Model updates:** update the model in LM Studio or Ollama, start its server,
   then use **Discover models** again to refresh the dropdown
 
-The guide uses the selected exhibit's notes as context. Model output can be
-wrong; the Sources links are the authority.
+The **AI** settings tab can test the LM Studio port and token before you apply
+them. The guide still lists models from the running server. The guide uses the
+selected exhibit's notes as context. Model output can be wrong; the Sources
+links are the authority.
 
 ## Troubleshooting
 

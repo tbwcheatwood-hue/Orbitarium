@@ -129,6 +129,31 @@ class FallbackTests(unittest.TestCase):
             self.assertEqual(ambience.status, "stopped")
             ambience.close()
 
+    def test_live_volume_ambience_and_ui_switch(self):
+        FakePlayer.instances.clear()
+        with patch.object(audio, "_load_media", return_value=FakeMedia):
+            ambience = audio.Ambience(volume=0.2)
+            player = FakePlayer.instances[-1]
+            self.assertAlmostEqual(player.volume, 0.2)
+            ambience.set_volume(0.55)
+            self.assertAlmostEqual(ambience.volume, 0.55)
+            self.assertAlmostEqual(player.volume, 0.55)
+            ambience.set_ambience(False)
+            self.assertFalse(ambience.ambience_enabled)
+            self.assertEqual(ambience.status, "disabled")
+            self.assertFalse(player.playing)
+            ambience.set_ambience(True)
+            self.assertEqual(ambience.status, "playing")
+            self.assertTrue(player.playing)
+            ambience.set_ui_tones(False)
+            self.assertFalse(ambience.ui_tones)
+            before = len(FakePlayer.instances)
+            ambience.play_ui("click")
+            self.assertEqual(len(FakePlayer.instances), before)
+            ambience.play_ui("click", force=True)
+            self.assertEqual(len(FakePlayer.instances), before + 1)
+            ambience.close()
+
     def test_media_failure_degrades_to_unavailable(self):
         class BrokenMedia(FakeMedia):
             @staticmethod

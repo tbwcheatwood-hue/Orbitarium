@@ -108,25 +108,42 @@ def _load_media():
 class Ambience:
     """Owns one looping ambience player and short UI blips."""
 
-    def __init__(self, enabled=True, volume=0.16, muted=False):
+    def __init__(self, enabled=True, volume=0.16, muted=False,
+                 ui_tones=True, start_ambience=True):
         self._volume = _clamp(float(volume), 0.0, 1.0)
         self._media = _load_media() if enabled else None
         self._muted = bool(muted)
+        self._ui_tones = bool(ui_tones)
+        self._ambience_enabled = bool(start_ambience)
         self._closed = False
-        self._status = "stopped" if self._media is not None else "unavailable"
+        self._status = ("stopped" if self._media is not None else "unavailable")
+        if self._media is not None and not self._ambience_enabled:
+            self._status = "disabled"
         self._drone_path = None
         self._drone_player = None
         self._ui_paths = {}
         self._ui_failed = False
         self._ui_player = None
         self._restart_attempts = 0
-        if self._media is not None:
+        if self._media is not None and self._ambience_enabled:
             self.start()
 
     # -- state ---------------------------------------------------------
     @property
     def muted(self):
         return self._muted
+
+    @property
+    def volume(self):
+        return self._volume
+
+    @property
+    def ambience_enabled(self):
+        return self._ambience_enabled
+
+    @property
+    def ui_tones(self):
+        return self._ui_tones
 
     @property
     def status(self):
@@ -176,6 +193,9 @@ class Ambience:
             if self._media is None:
                 self._status = "unavailable"
             return
+        if not self._ambience_enabled:
+            self._status = "disabled"
+            return
         if self._muted:
             self._status = "muted"
             return
@@ -200,6 +220,38 @@ class Ambience:
         except Exception:
             self._fail()
 
+    def set_volume(self, value):
+        self._volume = _clamp(float(value), 0.0, 1.0)
+        if self._drone_player is not None:
+            try:
+                self._drone_player.volume = self._volume
+            except Exception:
+                pass
+
+    def set_ui_tones(self, value):
+        self._ui_tones = bool(value)
+
+    def set_ambience(self, enabled):
+        self._ambience_enabled = bool(enabled)
+        if self._media is None:
+            self._status = "unavailable"
+            return
+        if not self._ambience_enabled:
+            try:
+                if self._drone_player is not None:
+                    self._drone_player.pause()
+            except Exception:
+                pass
+            self._status = "disabled"
+            return
+        if self._muted:
+            self._status = "muted"
+            return
+        if self._closed:
+            self._status = "stopped"
+            return
+        self.start()
+
     def set_muted(self, value):
         self._muted = bool(value)
         if self._media is None:
@@ -216,6 +268,9 @@ class Ambience:
         if self._closed:
             self._status = "stopped"
             return
+        if not self._ambience_enabled:
+            self._status = "disabled"
+            return
         try:
             if self._drone_player is not None:
                 self._drone_player.volume = self._volume
@@ -230,9 +285,11 @@ class Ambience:
         self.set_muted(not self._muted)
         return self._muted
 
-    def play_ui(self, kind="click"):
+    def play_ui(self, kind="click", force=False):
         kind = str(kind)
-        if kind not in UI_TONES or self._media is None or self._muted:
+        if kind not in UI_TONES or self._media is None:
+            return
+        if not force and (self._muted or not self._ui_tones):
             return
         if self._closed or self._ui_failed:
             return
@@ -254,7 +311,7 @@ class Ambience:
     def update(self, dt):
         """Cheap keep-alive hook.  Never raises."""
         try:
-            if self._media is None or self._muted or self._closed:
+            if self._media is None or self._muted or self._closed or not self._ambience_enabled:
                 return
             player = self._drone_player
             if player is None or player.playing or self._restart_attempts >= 3:

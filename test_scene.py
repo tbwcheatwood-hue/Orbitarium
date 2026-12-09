@@ -3,6 +3,7 @@ import unittest
 
 from core.catalog import Catalog
 from core.scene import build_scene
+from core.settings import Settings
 from core.state import AppState
 from sim import ephemeris as eph
 from sim.nbody import System
@@ -36,6 +37,27 @@ class SceneTests(unittest.TestCase):
         self.assertFalse(saturn["texture"])  # procedural fallback
         self.assertTrue(any(line["id"] == "earth" for line in doc["lines"]))
         self.assertGreater(doc["focus_distance"], 0)
+
+    def test_renderer_settings_are_carried_in_the_document(self):
+        state = AppState(hud=False)
+        settings = Settings(bloom=False, exposure=1.4, bloom_strength=0.2,
+                            clouds=False, atmospheres=False, rings=False,
+                            milky_way=False, starfield=False, fov_deg=70.0,
+                            damping=2.0, mouse_sensitivity=1.5, invert_y=True,
+                            freefly_speed=3.0, start_with_hud=False)
+        doc = build_scene(state, self.catalog, settings=settings)
+        self.assertEqual(doc["fov"], 70.0)
+        carried = doc["settings"]
+        self.assertFalse(carried["bloom"])
+        self.assertEqual(carried["exposure"], 1.4)
+        self.assertFalse(carried["clouds"])
+        self.assertFalse(carried["atmospheres"])
+        self.assertFalse(carried["rings"])
+        self.assertFalse(carried["milky_way"])
+        self.assertFalse(carried["starfield"])
+        self.assertTrue(carried["invert_y"])
+        self.assertEqual(carried["freefly_speed"], 3.0)
+        self.assertFalse(doc["hud"])
 
     def test_scale_toggle_changes_the_reported_mode(self):
         state = AppState()

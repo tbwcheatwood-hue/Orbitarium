@@ -54,8 +54,20 @@ def _model_id(value):
     return value if 0 < len(value) <= 240 and all(ord(ch) >= 32 and ord(ch) != 127 for ch in value) else ""
 
 
-def _request(provider, path, *, token="", data=None, timeout=5.0):
-    port = _API[provider][0]
+def _port(provider, value=None):
+    if value is None:
+        return _API[provider][0]
+    try:
+        port = int(value)
+    except (TypeError, ValueError):
+        raise TourError("The model-server port must be a number from 1 to 65535.") from None
+    if not 1 <= port <= 65535:
+        raise TourError("The model-server port must be a number from 1 to 65535.")
+    return port
+
+
+def _request(provider, path, *, token="", data=None, timeout=5.0, port=None):
+    port = _port(provider, port)
     if not isinstance(token, str) or len(token) > 2048 or (token and not re.fullmatch(r"[!-~]+", token)):
         raise TourError("The optional server token must be plain printable ASCII without spaces.")
     headers = {"Accept": "application/json", "Connection": "close"}
@@ -219,10 +231,11 @@ class TourDirector:
         return self.caption()
 
 
-def list_models(provider: str, *, token: str = "") -> list[str]:
+def list_models(provider: str, *, token: str = "", port=None) -> list[str]:
     """Get model names from a running local runtime, omitting known cloud entries."""
     provider = _provider(provider)
-    response = _request(provider, _API[provider][1], token=token, timeout=_DISCOVERY_TIMEOUT)
+    response = _request(provider, _API[provider][1], token=token,
+                        timeout=_DISCOVERY_TIMEOUT, port=port)
     rows = response.get("models" if provider == "Ollama" else "data")
     if not isinstance(rows, list):
         raise TourError(f"{provider} returned an unexpected model list.")
@@ -275,7 +288,8 @@ def _sources(values):
     return result
 
 
-def guide(provider: str, model: str, payload: dict, question: str = "", *, token: str = "") -> str:
+def guide(provider: str, model: str, payload: dict, question: str = "", *,
+          token: str = "", port=None) -> str:
     """Generate one museum-style tour response grounded in the passed catalog facts.
 
     Catalog values and questions are treated as data. The caller should always
@@ -325,7 +339,8 @@ def guide(provider: str, model: str, payload: dict, question: str = "", *, token
         data["options"] = {"temperature": 0.3, "num_predict": 650}
     else:
         data.update({"temperature": 0.3, "max_tokens": 650})
-    result = _request(provider, _API[provider][2], token=token, data=data, timeout=_TOUR_TIMEOUT)
+    result = _request(provider, _API[provider][2], token=token, data=data,
+                      timeout=_TOUR_TIMEOUT, port=port)
     try:
         message = result["message"] if provider == "Ollama" else result["choices"][0]["message"]
         answer = message["content"]

@@ -20,12 +20,14 @@ from tkinter import ttk
 import tours
 from core.catalog import ASSETS, GROUPS, Catalog, shade
 from core.scene import build_scene
+from core.settings import Settings, default_path
 from core.state import AppState
 from engine.audio import Ambience
 import physics as p
 from sim.nbody import System
 from ui import hud
 from ui.palette import CommandPalette
+from ui.settings import SettingsDialog
 from ui.telemetry import compare_radius, notes_for, rows_for
 from ui.timeline import TimelineBar
 
@@ -49,8 +51,12 @@ def renderer_python():
 
 
 class Orbitarium:
-    def __init__(self, root):
+    def __init__(self, root, settings=None, settings_path=None, persist=True):
         self.root = root
+        self.settings_path = Path(settings_path) if settings_path is not None else default_path()
+        self.persist = bool(persist)
+        self.settings = (settings.copy() if settings is not None
+                         else Settings.load(self.settings_path))
         self.catalog = Catalog()
         self.gallery = self.catalog.images
         self.textures = self.catalog.textures
@@ -59,6 +65,9 @@ class Orbitarium:
         self.studies = self.catalog.studies
 
         self.state = AppState()
+        self.state.rate_label = self.settings.default_rate
+        self.state.paused = bool(self.settings.start_paused)
+        self.state.hud = bool(self.settings.start_with_hud)
         now = datetime.now(timezone.utc).replace(tzinfo=None)
         self.state.days = max(p.FIRST, min(p.LAST, (now - p.J2000).total_seconds() / 86400))
         self.state.selected = "earth"
@@ -76,6 +85,9 @@ class Orbitarium:
         self.trails = {}
         self.system = None
         self.hud_visible = True
+        self.settings_dialog = None
+        self.closed = False
+        self.tick_job = None
         self.telemetry_open = True
         self._last_telemetry = 0.0
         self._trail_time = 0.0
@@ -88,8 +100,12 @@ class Orbitarium:
         self.gputime = 0.0
         self.gpuseen = None
 
-        self.audio = Ambience(enabled=True, muted=True)
-        self.state.muted = True
+        self.audio = Ambience(enabled=True, volume=self.settings.volume,
+                              muted=self.settings.start_muted,
+                              ui_tones=self.settings.ui_tones,
+                              start_ambience=False)
+        self.audio.set_ambience(self.settings.ambience)
+        self.state.muted = bool(self.settings.start_muted)
 
         root.protocol("WM_DELETE_WINDOW", self.close)
         rng = random.Random(42)
@@ -105,11 +121,22 @@ class Orbitarium:
 
         self.palette = CommandPalette(root, self.catalog, self.palette_choose)
         self.build()
-        self.set_group("Solar System")
+        self.update_ai_state()
+        group = self.settings.start_group
+        if self.settings.remember_view and self.settings.last_group in GROUPS:
+            group = self.settings.last_group
+        self.set_group(group if group in GROUPS else "Solar System")
+        if (self.settings.remember_view
+                and self.settings.last_selected in self.byid
+                and self.byid[self.settings.last_selected].get("group") == self.group):
+            self.select(self.settings.last_selected)
+        self.state.paused = bool(self.settings.start_paused)
+        if not self.settings.start_with_hud:
+            self.toggle_hud()
         self.refresh_telemetry()
         self.timeline.refresh(p.utc_text(self.state.days), self.state.days)
         self.bind_keys()
-        self.root.after(34, self.tick)
+        self.tick_job = self.root.after(34, self.tick)
 
     # ------------------------------------------------------------------
     # construction
@@ -129,6 +156,7 @@ class Orbitarium:
         self.lab(row, "ORBITARIUM", 20, hud.INK, hud.BG, True).pack(side="left")
         self.lab(row, "  UNIVERSE ATLAS / PHYSICS LAB", 9, hud.ACCENT, hud.BG, True).pack(side="left")
         self.button(row, "Open 3D view", self.open_gpu, True).pack(side="right", padx=4)
+        self.button(row, "Settings  Ctrl+,", self.open_settings).pack(side="right", padx=4)
         self.button(row, "Exhibit tour", self.exhibit).pack(side="right", padx=4)
         self.button(row, "Studies", self.open_studies).pack(side="right", padx=4)
         self.button(row, "Quick jump  Ctrl+K", self.palette.show).pack(side="right", padx=4)
@@ -214,7 +242,8 @@ class Orbitarium:
         self.photo.pack(fill="x", pady=2)
         self.src = self.button(self.right, "Sources for this object", self.open_sources)
         self.src.pack(fill="x", pady=2)
-        self.button(self.right, "Ask local AI guide", self.open_ai, True).pack(fill="x", pady=(2, 0))
+        self.ai_button = self.button(self.right, "Ask local AI guide", self.open_ai, True)
+        self.ai_button.pack(fill="x", pady=(2, 0))
 
         self.telemetry_box = ttk.Frame(self.right)
         self.telemetry_box.pack(fill="x", pady=(10, 0))
@@ -513,6 +542,7 @@ class Orbitarium:
 
     def toggle_hud(self):
         self.hud_visible = not self.hud_visible
+        self.state.hud = self.hud_visible
         if self.hud_visible:
             self.header.pack(fill="x", before=self.body)
             self.nav.pack(fill="x", padx=12, pady=(0, 6), before=self.body)
@@ -542,6 +572,7 @@ class Orbitarium:
     def bind_keys(self):
         self.root.bind("<Control-k>", lambda _e: self.palette.show())
         self.root.bind("<Control-K>", lambda _e: self.palette.show())
+        self.root.bind("<Control-comma>", lambda _e: self.open_settings())
         self.root.bind("<h>", self._hud_key)
         self.root.bind("<H>", self._hud_key)
         self.root.bind("<Escape>", lambda _e: self.reset_camera())
@@ -608,9 +639,10 @@ class Orbitarium:
         self.angles = (M.cos(self.cam_yaw), M.sin(self.cam_yaw),
                        M.cos(self.cam_tilt), M.sin(self.cam_tilt))
         self.scale = min(self.w, self.h) * 0.084 * self.cam_zoom
-        for x, y, radius, color in self.stars:
-            canvas.create_oval(x * self.w, y * self.h, x * self.w + radius,
-                               y * self.h + radius, fill=color, outline="")
+        if self.settings.show_atlas_stars:
+            for x, y, radius, color in self.stars:
+                canvas.create_oval(x * self.w, y * self.h, x * self.w + radius,
+                                   y * self.h + radius, fill=color, outline="")
         if self.group == "Solar System":
             if self.state.sandbox and self.system is not None:
                 self.draw_sandbox()
@@ -685,7 +717,7 @@ class Orbitarium:
                                    outline="#7fb8ff", dash=(3, 3), width=1)
                 canvas.create_text(ox, oy + earth_r + 8, text=f"Earth ×{ratio:.2f}",
                                    fill="#7fb8ff", font=("TkDefaultFont", 8))
-        show_label = selected or self.cam_zoom > 0.68
+        show_label = self.settings.show_labels and (selected or self.cam_zoom > 0.68)
         if getattr(self, "hide_inner_labels", False) and not selected and row["id"] in (
                 "mercury", "venus", "earth", "moon", "mars", "ceres"):
             show_label = False
@@ -899,6 +931,8 @@ class Orbitarium:
     # simulation loop
     # ------------------------------------------------------------------
     def tick(self):
+        if self.closed:
+            return
         now = time.monotonic()
         dt = min(0.1, now - self.last)
         self.last = now
@@ -933,7 +967,8 @@ class Orbitarium:
                 pass
             self.sync_gpu()
         finally:
-            self.root.after(34, self.tick)
+            if not self.closed:
+                self.tick_job = self.root.after(34, self.tick)
 
     def update_camera(self, dt):
         def spring(value, velocity, goal, omega):
@@ -1028,7 +1063,8 @@ class Orbitarium:
         self.gputime = now
         doc = build_scene(self.state, self.catalog,
                           self.system if self.state.sandbox else None,
-                          self.trails if self.state.sandbox else None)
+                          self.trails if self.state.sandbox else None,
+                          self.settings)
         doc["caption"] = getattr(self.state, "caption", "")
         dest = Path(self.gpudir.name) / "scene.json"
         temporary = dest.with_suffix(".tmp")
@@ -1236,14 +1272,24 @@ class Orbitarium:
         threading.Thread(target=task, daemon=True).start()
         return True
 
+    def update_ai_state(self):
+        if getattr(self, "ai_button", None) is None:
+            return
+        self.ai_button.state(["!disabled"] if self.settings.ai_enabled else ["disabled"])
+
     def open_ai(self):
+        if not self.settings.ai_enabled:
+            self.info.configure(text="The local AI guide is off. Enable it in Settings · AI.")
+            return
         row = self.item()
         win, panel = self.popup(row["name"] + " · Local AI guide", 840, 610)
         self.lab(panel, "Optional model-written explanation. Uses selected exhibit notes as context. "
                         "Verify claims using Sources.", 10, hud.MUTED, wraplength=800).pack(anchor="w")
-        provider = tk.StringVar(value="LM Studio")
-        model = tk.StringVar()
-        token = tk.StringVar()
+        provider = tk.StringVar(value=self.settings.ai_provider)
+        model = tk.StringVar(value=(self.settings.lmstudio_model
+                                    if self.settings.ai_provider == "LM Studio" else ""))
+        token = tk.StringVar(value=(self.settings.lmstudio_token
+                                    if self.settings.ai_provider == "LM Studio" else ""))
         tools = ttk.Frame(panel)
         tools.pack(fill="x", pady=5)
         ttk.Combobox(tools, textvariable=provider, values=("LM Studio", "Ollama"),
@@ -1252,8 +1298,9 @@ class Orbitarium:
         select.pack(side="left", padx=3)
         self.lab(tools, "Token (optional)", 9, hud.MUTED).pack(side="left", padx=(7, 1))
         ttk.Entry(tools, textvariable=token, width=12, show="*").pack(side="left", padx=2)
-        status = self.lab(panel, "Start your local model server first. No model runs inside Orbitarium.",
-                          9, hud.ACCENT, wraplength=780)
+        status = self.lab(panel, "Start your local model server first. No model runs inside Orbitarium. "
+                                 f"LM Studio uses 127.0.0.1:{self.settings.lmstudio_port}; "
+                                 "change it in Settings · AI.", 9, hud.ACCENT, wraplength=780)
         status.pack(anchor="w")
         question = tk.StringVar()
         ttk.Entry(panel, textvariable=question).pack(fill="x", pady=4)
@@ -1270,6 +1317,8 @@ class Orbitarium:
                     select.configure(values=result)
                     if result:
                         model.set(result[0])
+                    if provider.get() == "LM Studio" and model.get():
+                        self.settings.lmstudio_model = model.get().strip()
                     status.configure(text=f"{len(result)} local model(s) found.")
                 else:
                     status.configure(text="Model response · source references are not proof of accuracy")
@@ -1281,8 +1330,13 @@ class Orbitarium:
 
         def go(which):
             pr, mo, qu, key = provider.get(), model.get(), question.get(), token.get()
-            work = (lambda: tours.list_models(pr, token=key)) if which == "models" else \
-                (lambda: tours.guide(pr, mo, row, qu, token=key))
+            port = self.settings.lmstudio_port if pr == "LM Studio" else None
+            self.settings.ai_provider = pr
+            if pr == "LM Studio":
+                self.settings.lmstudio_model = mo.strip()
+                self.settings.lmstudio_token = key.strip()
+            work = ((lambda: tours.list_models(pr, token=key, port=port)) if which == "models"
+                    else (lambda: tours.guide(pr, mo, row, qu, token=key, port=port)))
             started = self.start_job(work, done(which))
             status.configure(text="Contacting the local model server…" if started
                              else "Please wait for the previous guide request.")
@@ -1348,7 +1402,56 @@ class Orbitarium:
     # ------------------------------------------------------------------
     # close
     # ------------------------------------------------------------------
+    def open_settings(self):
+        if self.settings_dialog is not None:
+            try:
+                self.settings_dialog.focus()
+            except tk.TclError:
+                self.settings_dialog = None
+            else:
+                return
+        self.settings_dialog = SettingsDialog(
+            self.root, self.settings, self.apply_settings,
+            config_path=self.settings_path, on_test=self.test_audio,
+            on_close=lambda: setattr(self, "settings_dialog", None))
+
+    def apply_settings(self, settings):
+        self.settings = settings.copy()
+        self.update_ai_state()
+        self.audio.set_volume(self.settings.volume)
+        self.audio.set_ambience(self.settings.ambience)
+        self.audio.set_ui_tones(self.settings.ui_tones)
+        self.state.set_rate(self.settings.default_rate)
+        self.timeline.refresh(p.utc_text(self.state.days), self.state.days)
+        self.redraw()
+        self.sync_gpu(force=True)
+        if self.persist:
+            self.settings.save(self.settings_path)
+
+    def test_audio(self):
+        self.audio.play_ui("confirm", force=True)
+
+    def _remember_view(self):
+        if self.settings.remember_view and self.selected in self.byid:
+            self.settings.last_group = self.group
+            self.settings.last_selected = self.selected
+
     def close(self):
+        self.closed = True
+        if self.tick_job is not None:
+            try:
+                self.root.after_cancel(self.tick_job)
+            except tk.TclError:
+                pass
+            self.tick_job = None
+        self._remember_view()
+        if self.persist:
+            try:
+                self.settings.save(self.settings_path)
+            except OSError:
+                pass
+        if self.settings_dialog is not None:
+            self.settings_dialog.close()
         try:
             self.audio.close()
         except Exception:

@@ -2,6 +2,7 @@ import json, math, os, tempfile, unittest
 from pathlib import Path
 import physics as p
 from app import ASSETS
+from core.settings import Settings
 
 class Science(unittest.TestCase):
     def test_jpl_earth(self):
@@ -41,8 +42,10 @@ class Science(unittest.TestCase):
     def test_native_window(self):
         import tkinter as tk
         from app import Orbitarium
+        folder=tempfile.TemporaryDirectory()
         root=tk.Tk()
-        app=Orbitarium(root)
+        app=Orbitarium(root, settings=Settings(),
+                       settings_path=Path(folder.name)/'settings.json', persist=False)
         try:
             root.update()
             self.assertTrue(root.winfo_ismapped())
@@ -55,6 +58,26 @@ class Science(unittest.TestCase):
             n=len(root.winfo_children());app.open_studies();root.update();self.assertEqual(len(root.winfo_children()),n+1)
             app.set_group('Solar System');app.select('earth');app.open_photo();root.update()
             self.assertEqual(len(root.winfo_children()),n+2)
-        finally:app.close()
+            app.open_settings();root.update()
+            dialog=app.settings_dialog
+            self.assertIsNotNone(dialog)
+            self.assertEqual(len(dialog.notebook.tabs()),7)
+            dialog.vars['bloom'].set(False)
+            dialog.vars['fov_deg'].set(72.0)
+            dialog.vars['ai_enabled'].set(False)
+            dialog.vars['lmstudio_port'].set('4321')
+            dialog.vars['lmstudio_model'].set('local/test-model')
+            dialog.apply();root.update()
+            self.assertFalse(app.settings.bloom)
+            self.assertEqual(app.settings.fov_deg,72.0)
+            self.assertFalse(app.settings.ai_enabled)
+            self.assertEqual(app.settings.lmstudio_port,4321)
+            self.assertEqual(app.settings.lmstudio_model,'local/test-model')
+            self.assertTrue(app.ai_button.instate(['disabled']))
+            dialog.close();root.update()
+            self.assertIsNone(app.settings_dialog)
+        finally:
+            app.close()
+            folder.cleanup()
 
 if __name__=='__main__':unittest.main()

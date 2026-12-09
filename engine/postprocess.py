@@ -33,6 +33,7 @@ class Bloom:
         self.threshold = 0.95
         self.strength = 0.72
         self.exposure = 1.05
+        self.enabled = True
         self.quads = {}
         try:
             self.bright = ShaderProgram(Shader(shaders.POST_VERT, "vertex"),
@@ -150,29 +151,38 @@ class Bloom:
         gl.glDisable(gl.GL_DEPTH_TEST)
         gl.glDisable(gl.GL_BLEND)
 
-        # Bright pass into the half-resolution ping buffer.
-        gl.glBindFramebuffer(gl.GL_FRAMEBUFFER, self.ping_fbo)
-        gl.glViewport(0, 0, *self.half)
-        self.bright.use()
-        gl.glActiveTexture(gl.GL_TEXTURE0)
-        gl.glBindTexture(gl.GL_TEXTURE_2D, self.scene_tex)
-        self.bright["u_scene"] = 0
-        self.bright["u_threshold"] = self.threshold
-        self._draw_quad(self.bright)
-
-        # Separable Gaussian: ping -> pong -> ping.
-        self.blur.use()
-        for direction, src_fbo, src_tex, dst_fbo, offset in (
-                ((1.0, 0.0), self.ping_fbo, self.ping_tex, self.pong_fbo, 1.0),
-                ((0.0, 1.0), self.pong_fbo, self.pong_tex, self.ping_fbo, 1.0)):
-            gl.glBindFramebuffer(gl.GL_FRAMEBUFFER, dst_fbo)
+        if self.enabled:
+            # Bright pass into the half-resolution ping buffer.
+            gl.glBindFramebuffer(gl.GL_FRAMEBUFFER, self.ping_fbo)
             gl.glViewport(0, 0, *self.half)
+            self.bright.use()
             gl.glActiveTexture(gl.GL_TEXTURE0)
-            gl.glBindTexture(gl.GL_TEXTURE_2D, src_tex)
-            self.blur["u_tex"] = 0
-            self.blur["u_dir"] = (direction[0] / self.half[0] * offset,
-                                  direction[1] / self.half[1] * offset)
-            self._draw_quad(self.blur)
+            gl.glBindTexture(gl.GL_TEXTURE_2D, self.scene_tex)
+            self.bright["u_scene"] = 0
+            self.bright["u_threshold"] = self.threshold
+            self._draw_quad(self.bright)
+
+            # Separable Gaussian: ping -> pong -> ping.
+            self.blur.use()
+            for direction, src_fbo, src_tex, dst_fbo, offset in (
+                    ((1.0, 0.0), self.ping_fbo, self.ping_tex, self.pong_fbo, 1.0),
+                    ((0.0, 1.0), self.pong_fbo, self.pong_tex, self.ping_fbo, 1.0)):
+                gl.glBindFramebuffer(gl.GL_FRAMEBUFFER, dst_fbo)
+                gl.glViewport(0, 0, *self.half)
+                gl.glActiveTexture(gl.GL_TEXTURE0)
+                gl.glBindTexture(gl.GL_TEXTURE_2D, src_tex)
+                self.blur["u_tex"] = 0
+                self.blur["u_dir"] = (direction[0] / self.half[0] * offset,
+                                      direction[1] / self.half[1] * offset)
+                self._draw_quad(self.blur)
+
+        if not self.enabled:
+            # Keep the bloom texture black so the composite stays valid even
+            # when the user turns glow off.
+            gl.glBindFramebuffer(gl.GL_FRAMEBUFFER, self.ping_fbo)
+            gl.glViewport(0, 0, *self.half)
+            gl.glClearColor(0.0, 0.0, 0.0, 1.0)
+            gl.glClear(gl.GL_COLOR_BUFFER_BIT)
 
         # Composite to the window.
         gl.glBindFramebuffer(gl.GL_FRAMEBUFFER, 0)
@@ -184,7 +194,7 @@ class Bloom:
         gl.glActiveTexture(gl.GL_TEXTURE0)
         gl.glBindTexture(gl.GL_TEXTURE_2D, self.scene_tex)
         self.composite["u_scene"] = 0
-        self.composite["u_bloom_strength"] = self.strength
+        self.composite["u_bloom_strength"] = self.strength if self.enabled else 0.0
         self.composite["u_exposure"] = self.exposure
         self._draw_quad(self.composite)
         gl.glActiveTexture(gl.GL_TEXTURE0)

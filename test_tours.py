@@ -109,6 +109,13 @@ class TourTests(unittest.TestCase):
                 tours.guide(provider, model, {"name": "Sun"}, token=token)
         self.assertFalse(self.server.requests)
 
+    def test_custom_lmstudio_port_and_validation(self):
+        self.assertEqual(tours.list_models("LM Studio", port=self.server.server_port),
+                         ["local/space-4b"])
+        for port in (0, 65536, "nope"):
+            with self.subTest(port=port), self.assertRaisesRegex(tours.TourError, "port"):
+                tours.list_models("LM Studio", port=port)
+
     def test_runtime_errors_never_follow_redirect(self):
         for mode, msg in (("redirect", "redirect"), ("unauthorized", "token"), ("big", "too large"), ("invalid", "invalid JSON")):
             self.server.mode = mode

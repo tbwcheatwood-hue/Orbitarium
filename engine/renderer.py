@@ -161,6 +161,14 @@ class Renderer(pyglet.window.Window):
         self.first_focus = True
         self.keys = set()
         self.hud_visible = True
+        self.show_bloom = True
+        self.show_clouds = True
+        self.show_atmospheres = True
+        self.show_rings = True
+        self.show_milky_way = True
+        self.show_starfield = True
+        self.mouse_sensitivity = 1.0
+        self.invert_y = False
         self.compare_override = None
         self.free_fly_override = None
         self._doc_free_fly = False
@@ -189,8 +197,9 @@ class Renderer(pyglet.window.Window):
         self._labels()
         self._load_scene(force=True)
         self.bloom = Bloom(width, height)
+        self._apply_settings(self.doc.get("settings") or {})
         print(f"Orbitarium renderer: OpenGL {gl.gl_info.get_version()} | "
-              f"bloom={'on' if self.bloom.ok else 'off'} | shaders=ok", flush=True)
+              f"bloom={'on' if self.bloom.ok and self.show_bloom else 'off'} | shaders=ok", flush=True)
         gl.glEnable(gl.GL_DEPTH_TEST)
         gl.glDepthFunc(gl.GL_LEQUAL)
         gl.glEnable(gl.GL_PROGRAM_POINT_SIZE)
@@ -329,7 +338,28 @@ class Renderer(pyglet.window.Window):
         if self.first_focus or self.focus_key != previous_focus:
             self._apply_focus(instant=self.first_focus)
             self.first_focus = False
+        self._apply_settings(doc.get("settings") or {})
         self._rebuild_dynamic()
+
+    def _apply_settings(self, cfg):
+        """Apply live options carried by the scene document."""
+        if not isinstance(cfg, dict):
+            return
+        self.show_bloom = bool(cfg.get("bloom", self.show_bloom))
+        self.show_clouds = bool(cfg.get("clouds", self.show_clouds))
+        self.show_atmospheres = bool(cfg.get("atmospheres", self.show_atmospheres))
+        self.show_rings = bool(cfg.get("rings", self.show_rings))
+        self.show_milky_way = bool(cfg.get("milky_way", self.show_milky_way))
+        self.show_starfield = bool(cfg.get("starfield", self.show_starfield))
+        self.mouse_sensitivity = m.clamp(float(cfg.get("mouse_sensitivity", 1.0)), 0.2, 3.0)
+        self.invert_y = bool(cfg.get("invert_y", self.invert_y))
+        self.camera.fov = m.clamp(float(cfg.get("fov", self.camera.fov)), 35.0, 90.0)
+        self.camera.omega = m.clamp(float(cfg.get("damping", 1.0)) * 5.5, 2.2, 16.5)
+        self.camera.speed_base = m.clamp(float(cfg.get("freefly_speed", 1.0)), 0.1, 20.0)
+        if getattr(self, "bloom", None) is not None:
+            self.bloom.enabled = self.show_bloom
+            self.bloom.exposure = m.clamp(float(cfg.get("exposure", 1.05)), 0.5, 2.0)
+            self.bloom.strength = m.clamp(float(cfg.get("bloom_strength", 0.72)), 0.0, 2.0)
 
     def _body(self, ident):
         for body in self.doc.get("bodies", []):
@@ -521,11 +551,13 @@ class Renderer(pyglet.window.Window):
             eye = self.camera.position
             mode = self.doc.get("mode")
 
-            self._draw_sky(forward, right, up, aspect)
+            if self.show_milky_way:
+                self._draw_sky(forward, right, up, aspect)
             if mode == "blackhole":
                 self._draw_black_hole(forward, right, up, aspect)
             else:
-                self._draw_stars()
+                if self.show_starfield:
+                    self._draw_stars()
                 self._draw_scene(eye, view, proj, aspect)
             if hdr:
                 self.bloom.end()
@@ -592,13 +624,13 @@ class Renderer(pyglet.window.Window):
                 continue
             sun_dir = m.normalize(m.sub(sun_pos, pos), (0.0, 0.0, 1.0))
             self._draw_planet(body, pos, radius, sun_dir, eye, view, proj)
-            if body.get("clouds"):
+            if body.get("clouds") and self.show_clouds:
                 self._draw_clouds(body, pos, radius, sun_dir, eye, view, proj)
             rings = body.get("rings")
-            if rings:
+            if rings and self.show_rings:
                 self._draw_rings(body, pos, radius, sun_dir, view, proj)
             atmosphere = body.get("atmosphere")
-            if atmosphere:
+            if atmosphere and self.show_atmospheres:
                 self._draw_atmosphere(body, pos, radius, sun_dir, eye, view, proj)
             if self._compare_enabled() and body.get("id") == self.doc.get("focus") \
                     and body.get("id") != "earth" and body.get("radius_km", 0) > 0:
@@ -619,7 +651,8 @@ class Renderer(pyglet.window.Window):
         prog["u_model"] = model
         prog["u_model_inv"] = m.inverse_affine(model)
         prog["u_base"] = parse_color(body.get("color", "#b9c8df"))[:3]
-        prog["u_atmo"] = parse_color(body.get("atmosphere") or "#000000")[:3]
+        prog["u_atmo"] = (parse_color(body.get("atmosphere") or "#000000")[:3]
+                           if self.show_atmospheres else (0.0, 0.0, 0.0))
         prog["u_sun_dir"] = sun_dir
         prog["u_camera"] = eye
         prog["u_time"] = self.time
@@ -634,7 +667,7 @@ class Renderer(pyglet.window.Window):
         kind = 1 if body.get("bands") else 2 if body.get("icy") else 0
         prog["u_kind"] = kind
         rings = body.get("rings") or {}
-        prog["u_has_rings"] = 1 if rings else 0
+        prog["u_has_rings"] = 1 if rings and self.show_rings else 0
         prog["u_ring_inner"] = float(rings.get("inner", 1.3) or 1.3)
         prog["u_ring_outer"] = float(rings.get("outer", 2.2) or 2.2)
         prog["u_alpha"] = 1.0
@@ -993,6 +1026,10 @@ class Renderer(pyglet.window.Window):
             self.bloom.resize(width, height)
 
     def on_mouse_drag(self, x, y, dx, dy, buttons, mods):
+        dx *= self.mouse_sensitivity
+        dy *= self.mouse_sensitivity
+        if self.invert_y:
+            dy = -dy
         if self.camera.free_fly:
             self.camera.fly_step(0.0, self.keys, look=(dx, dy))
         else:

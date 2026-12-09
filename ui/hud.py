@@ -64,6 +64,12 @@ def apply_style(root):
                     darkcolor=ACCENT, lightcolor=ACCENT)
     style.configure("Vertical.TScrollbar", background=PANEL_2, troughcolor=PANEL,
                     arrowcolor=MUTED)
+    style.configure("TNotebook", background=PANEL, borderwidth=0, tabmargins=(0, 0, 0, 0))
+    style.configure("TNotebook.Tab", background=PANEL_2, foreground=MUTED,
+                    padding=(12, 6), borderwidth=0)
+    style.map("TNotebook.Tab",
+              background=[("selected", "#1b5c4f"), ("active", "#1c2942")],
+              foreground=[("selected", "#ecfff9"), ("active", INK)])
 
 
 def label(parent, text, size=10, fg=INK, bg=PANEL, bold=False, **kwargs):
