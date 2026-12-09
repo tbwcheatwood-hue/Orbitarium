@@ -20,12 +20,12 @@ KIND_COLORS = {
     "galaxy": "#dbb4f4",
     "nebula": "#79c8ef",
 }
-DEEP_SIZES = {"exoplanet": 0.35, "galaxy": 1.5, "nebula": 1.2, "object": 0.7}
+DEEP_SIZES = {"exoplanet": 0.09, "galaxy": 1.5, "nebula": 1.2, "object": 0.7}
 
 
 def orrery_radius(radius_km, kind="planet"):
     """Visible radius in scene units for the compressed layout."""
-    base = 0.030 if kind == "moon" else 0.045
+    base = 0.022 if kind == "moon" else 0.045
     return base + 0.018 * math.log10(max(float(radius_km), 1.0) / 1000.0)
 
 

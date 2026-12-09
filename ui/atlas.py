@@ -14,6 +14,7 @@ import tkinter as tk
 import webbrowser
 from datetime import datetime, timezone
 from pathlib import Path
+from tkinter import font as tkfont
 from tkinter import ttk
 
 import tours
@@ -506,6 +507,7 @@ class Orbitarium:
         except ValueError:
             pass
         self.state.touch()
+        self.refresh_telemetry()
         self.redraw()
         self.sync_gpu(force=True)
 
@@ -600,6 +602,7 @@ class Orbitarium:
         self.h = max(1, canvas.winfo_height())
         canvas.delete("all")
         self.hits = []
+        self._label_boxes = []
         if self.w < 10 or self.h < 10:
             return
         self.angles = (M.cos(self.cam_yaw), M.sin(self.cam_yaw),
@@ -620,6 +623,37 @@ class Orbitarium:
         if not self.hud_visible:
             canvas.create_text(12, self.h - 12, anchor="sw", text="H  ·  show HUD",
                                fill=hud.MUTED, font=("TkDefaultFont", 9))
+
+    def place_label(self, x, y, text, fill, size=9, point=None):
+        """Place a label near (x, y) without covering an earlier label."""
+        if not hasattr(self, "_label_fonts"):
+            self._label_fonts = {}
+        font = self._label_fonts.get(size)
+        if font is None:
+            font = tkfont.nametofont("TkDefaultFont").copy()
+            font.configure(size=size)
+            self._label_fonts[size] = font
+        width = font.measure(text) + 2
+        height = font.metrics("linespace") + 2
+        x = min(max(2, x), max(2, self.w - width - 4))
+        for dy in (0, 14, -14, 28, -28, 42, -42, 56, -56):
+            ly = y + dy
+            box = (x, ly - height / 2, x + width, ly + height / 2)
+            if box[1] < 2 or box[3] > self.h - 2:
+                continue
+            if any(not (box[2] < other[0] - 1 or box[0] > other[2] + 1 or
+                        box[3] < other[1] - 1 or box[1] > other[3] + 1)
+                   for other in self._label_boxes):
+                continue
+            self.scene.create_text(x, ly, anchor="w", text=text, fill=fill,
+                                   font=("TkDefaultFont", size))
+            self._label_boxes.append(box)
+            if point is not None and dy:
+                self.scene.create_line(point[0], point[1], x - 2, ly,
+                                       fill=fill, width=1, dash=(2, 3))
+            return
+        self.scene.create_text(x, y, anchor="w", text=text, fill=fill,
+                               font=("TkDefaultFont", size))
 
     def marker(self, row, pos, radius, color):
         x, y, _ = self.project(pos)
@@ -651,10 +685,13 @@ class Orbitarium:
                                    outline="#7fb8ff", dash=(3, 3), width=1)
                 canvas.create_text(ox, oy + earth_r + 8, text=f"Earth ×{ratio:.2f}",
                                    fill="#7fb8ff", font=("TkDefaultFont", 8))
-        if selected or self.cam_zoom > 0.68:
-            canvas.create_text(x + radius + 6, y, anchor="w", text=row["name"],
-                               fill=hud.INK if selected else hud.MUTED,
-                               font=("TkDefaultFont", 9))
+        show_label = selected or self.cam_zoom > 0.68
+        if getattr(self, "hide_inner_labels", False) and not selected and row["id"] in (
+                "mercury", "venus", "earth", "moon", "mars", "ceres"):
+            show_label = False
+        if show_label:
+            self.place_label(x + radius + 6, y, row["name"],
+                             hud.INK if selected else hud.MUTED, point=(x, y))
         self.hits.append((x, y, radius, row["id"]))
 
     def draw_solar(self):
@@ -694,9 +731,11 @@ class Orbitarium:
                 base = p.compress(earth)
                 moon_pos = tuple(base[i] + unit[i] * 0.11 for i in range(3))
             points.append((self.byid["moon"], moon_pos, self._radius_for(self.byid["moon"])))
+        self.hide_inner_labels = linear
         for row, position, radius in sorted(points, key=lambda item: self.project(item[1])[2],
                                             reverse=True):
             self.marker(row, position, radius, self.byid[row["id"]].get("color", "#a9c4ec"))
+        self.hide_inner_labels = False
 
     def _radius_for(self, row):
         ident = row["id"]
@@ -772,7 +811,7 @@ class Orbitarium:
             self.curve([(0, 0, 0), (2, 0, 0)], "#223651", 1)
             self.curve([(0, 0, 0), (0, 2, 0)], "#223651", 1)
             x, y, _ = self.project((0, 0, 0))
-            self.scene.create_text(x, y, text="Solar neighbourhood", fill="#7c9cb8")
+            self.place_label(x + 8, y, "Solar neighbourhood", "#7c9cb8", point=(x, y))
         else:
             self.info.configure(text=self.group.upper() +
                                 " · symbolic exhibit layout · no sky coordinates")

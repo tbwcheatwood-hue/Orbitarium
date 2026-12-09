@@ -18,6 +18,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import pyglet
+import pyglet.shapes
 from pyglet import gl
 from pyglet.graphics.shader import Shader, ShaderProgram
 
@@ -289,6 +290,8 @@ class Renderer(pyglet.window.Window):
         self.lbl_caption = pyglet.text.Label("", font_size=11, color=(240, 225, 190, 230),
                                              anchor_x="center", anchor_y="bottom", width=760,
                                              multiline=True)
+        self.hud_scrim = pyglet.shapes.Rectangle(0, 0, 520, 112, color=(2, 5, 12))
+        self.hud_scrim.opacity = 185
 
     # -- scene ------------------------------------------------------------
     def _load_scene(self, force=False):
@@ -620,8 +623,14 @@ class Renderer(pyglet.window.Window):
         prog["u_sun_dir"] = sun_dir
         prog["u_camera"] = eye
         prog["u_time"] = self.time
-        prog["u_spec_strength"] = 0.9 if body.get("night") else 0.0
+        ident = body.get("id")
+        prog["u_spec_strength"] = (0.45 if ident == "earth" else 0.9) if body.get("night") else 0.0
         prog["u_night_lights"] = 1 if body.get("night") else 0
+        prog["u_albedo"] = 0.85 if ident == "moon" else 1.0
+        if body.get("texture"):
+            prog["u_bump"] = 0.35 if ident == "moon" else 0.55 if ident == "earth" else 0.9
+        else:
+            prog["u_bump"] = 0.0
         kind = 1 if body.get("bands") else 2 if body.get("icy") else 0
         prog["u_kind"] = kind
         rings = body.get("rings") or {}
@@ -646,7 +655,7 @@ class Renderer(pyglet.window.Window):
         prog["u_sun_dir"] = sun_dir
         prog["u_camera"] = eye
         prog["u_time"] = self.time
-        prog["u_alpha"] = 0.82 if body.get("id") == "earth" else 0.95
+        prog["u_alpha"] = 0.72 if body.get("id") == "earth" else 0.95
         prog["u_base"] = (0.95, 0.97, 1.0)
         gl.glEnable(gl.GL_BLEND)
         gl.glBlendFunc(gl.GL_SRC_ALPHA, gl.GL_ONE_MINUS_SRC_ALPHA)
@@ -701,8 +710,8 @@ class Renderer(pyglet.window.Window):
         prog["u_atmo"] = parse_color(body.get("atmosphere") or "#5b9dff")[:3]
         prog["u_sun_dir"] = sun_dir
         prog["u_camera"] = eye
-        prog["u_strength"] = 0.65
-        prog["u_alpha"] = 0.38
+        prog["u_strength"] = 0.50 if body.get("id") == "earth" else 0.65
+        prog["u_alpha"] = 0.30 if body.get("id") == "earth" else 0.38
         gl.glEnable(gl.GL_BLEND)
         gl.glBlendFunc(gl.GL_SRC_ALPHA, gl.GL_ONE)
         gl.glDepthMask(gl.GL_FALSE)
@@ -745,7 +754,7 @@ class Renderer(pyglet.window.Window):
                 continue
             kind = {"galaxy": 1, "nebula": 2, "exoplanet": 3}.get(body.get("type"), 0)
             color = parse_color(body.get("color", "#dbb4f4"))[:3]
-            size = max(radius, 0.35)
+            size = max(radius, 0.035 if kind == 3 else 0.35)
             self._draw_sprite(pos, size, color, kind, alpha, view, proj)
 
     def _draw_sprite(self, pos, size, color, kind, alpha, view, proj):
@@ -901,10 +910,12 @@ class Renderer(pyglet.window.Window):
             image = pyglet.image.load(str(path))
             texture = image.get_texture()
             gl.glBindTexture(gl.GL_TEXTURE_2D, texture.id)
-            gl.glTexParameteri(gl.GL_TEXTURE_2D, gl.GL_TEXTURE_MIN_FILTER, gl.GL_LINEAR)
+            gl.glTexParameteri(gl.GL_TEXTURE_2D, gl.GL_TEXTURE_MIN_FILTER,
+                               gl.GL_LINEAR_MIPMAP_LINEAR)
             gl.glTexParameteri(gl.GL_TEXTURE_2D, gl.GL_TEXTURE_MAG_FILTER, gl.GL_LINEAR)
             gl.glTexParameteri(gl.GL_TEXTURE_2D, gl.GL_TEXTURE_WRAP_S, gl.GL_REPEAT)
             gl.glTexParameteri(gl.GL_TEXTURE_2D, gl.GL_TEXTURE_WRAP_T, gl.GL_CLAMP_TO_EDGE)
+            gl.glGenerateMipmap(gl.GL_TEXTURE_2D)
             return texture
         except Exception:
             self.texture_failures.add(path)
@@ -935,6 +946,13 @@ class Renderer(pyglet.window.Window):
             return
         doc = self.doc
         w, h = self.width, self.height
+        if doc.get("mode") == "blackhole":
+            self.hud_scrim.width = min(560, w * 0.6)
+            self.hud_scrim.height = 112
+            gl.glDisable(gl.GL_DEPTH_TEST)
+            gl.glEnable(gl.GL_BLEND)
+            gl.glBlendFunc(gl.GL_SRC_ALPHA, gl.GL_ONE_MINUS_SRC_ALPHA)
+            self.hud_scrim.draw()
         self.lbl_title.text = "ORBITARIUM"
         self.lbl_title.x, self.lbl_title.y = 20, h - 16
         self.lbl_heading.text = str(doc.get("label", ""))

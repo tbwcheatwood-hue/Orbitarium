@@ -96,6 +96,8 @@ uniform int u_has_rings;
 uniform float u_ring_inner;
 uniform float u_ring_outer;
 uniform float u_alpha;
+uniform float u_albedo;
+uniform float u_bump;
 
 float luminance(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 
@@ -116,7 +118,9 @@ void main(){
 
     vec3 base = u_base;
     if (u_has_diffuse == 1) {
-        base = texture(u_diffuse, v_uv).rgb;
+        // Maps are sRGB.  Decode before lighting; the composite pass encodes
+        // the linear result once at the end.
+        base = pow(texture(u_diffuse, v_uv).rgb, vec3(2.2));
     } else if (u_kind == 1) {
         // Banded gas giant with a slow, advecting turbulence field.
         float lat = v_uv.y * 2.0 - 1.0;
@@ -150,12 +154,15 @@ void main(){
         float hr = luminance(texture(u_diffuse, v_uv + vec2(u_texel.x, 0.0)).rgb);
         float hd = luminance(texture(u_diffuse, v_uv - vec2(0.0, u_texel.y)).rgb);
         float hu = luminance(texture(u_diffuse, v_uv + vec2(0.0, u_texel.y)).rgb);
-        N = normalize(N + T * (hl - hr) * 2.6 + B * (hd - hu) * 2.6);
+        N = normalize(N + T * (hl - hr) * u_bump * 2.6 + B * (hd - hu) * u_bump * 2.6);
     }
 
     float ndl = dot(N, L);
-    float diff = smoothstep(-0.10, 0.22, ndl);
-    vec3 color = base * (0.06 + 1.02 * diff);
+    float diff = smoothstep(-0.14, 0.28, ndl);
+    // Airless bodies keep a near-black night side; worlds with an atmosphere
+    // get a little more ambient so the limb does not look cut out.
+    float ambient = length(u_atmo) > 0.001 ? 0.045 : 0.012;
+    vec3 color = base * u_albedo * (ambient + 0.98 * diff);
 
     // Analytic ring shadow: cast the Sun ray to the local ring plane.
     if (u_has_rings == 1) {
@@ -166,7 +173,7 @@ void main(){
             if (t > 0.0) {
                 vec3 hit = lp + ld * t;
                 diff *= 1.0 - 0.72 * ring_alpha(length(hit.xz));
-                color = base * (0.045 + 0.95 * diff);
+                color = base * u_albedo * (0.04 + 0.95 * diff);
             }
         }
     }
@@ -195,13 +202,17 @@ void main(){
     if (night > 0.0) {
         vec3 lights = vec3(0.0);
         if (u_has_night == 1) {
-            lights = texture(u_night, v_uv).rgb;
+            lights = pow(texture(u_night, v_uv).rgb, vec3(2.2));
         } else if (u_night_lights == 1) {
-            float land = smoothstep(-0.02, 0.10, base.r - base.b * 0.75);
-            vec2 cell = floor(v_uv * vec2(760.0, 380.0));
-            float city = smoothstep(0.55, 0.96, hash21(cell));
-            float cluster = 0.35 + 0.65 * noise3(vec3(cell * 0.06, 1.0));
-            lights = vec3(1.0, 0.72, 0.34) * land * city * cluster * 2.4;
+            // Keep cities on habitable land, off the ice caps.  The old
+            // mask counted bright snow as land, which lit the whole Arctic.
+            float polar = 1.0 - smoothstep(0.78, 0.94, abs(normalize(v_normal).y));
+            float land = smoothstep(0.02, 0.10, base.r - base.b * 0.90);
+            land *= 1.0 - smoothstep(0.38, 0.68, luminance(base));
+            vec2 cell = floor(v_uv * vec2(1536.0, 768.0));
+            float city = smoothstep(0.95, 0.999, hash21(cell));
+            float cluster = 0.10 + 0.90 * noise3(vec3(cell * 0.045, 1.0));
+            lights = vec3(1.0, 0.60, 0.26) * land * polar * city * cluster * 0.40;
         }
         color += lights * night;
     }
@@ -233,16 +244,22 @@ void main(){
     vec3 N = normalize(v_normal);
     vec3 L = normalize(u_sun_dir);
     vec3 V = normalize(u_camera - v_world);
-    float detail = fbm3(vec3(v_uv * vec2(11.0, 6.0), u_time * 0.012));
-    float broad = fbm3(vec3(v_uv * vec2(4.0, 9.0) + 3.0, u_time * 0.004));
-    float cover = smoothstep(0.50, 0.73, detail * 0.65 + broad * 0.35);
-    cover *= smoothstep(0.03, 0.16, v_uv.y) * smoothstep(1.0, 0.86, v_uv.y);
+    // Warped, eroded noise gives broken cloud streets instead of one broad
+    // blob.  Night-side clouds fade almost completely.
+    vec2 warp = vec2(fbm3(vec3(v_uv * 3.0, 7.0)), fbm3(vec3(v_uv * 3.0, 11.0)));
+    float detail = fbm3(vec3(v_uv * vec2(20.0, 10.0) + warp * 0.35, u_time * 0.010));
+    float broad = fbm3(vec3(v_uv * vec2(7.0, 7.0) + 3.0, u_time * 0.003));
+    float wisp = fbm3(vec3(v_uv * vec2(52.0, 26.0), u_time * 0.020));
+    float field = detail * 0.56 + broad * 0.32 + wisp * 0.12;
+    float cover = smoothstep(0.50, 0.68, field);
+    cover = pow(cover, 0.85);
+    cover *= smoothstep(0.03, 0.14, v_uv.y) * smoothstep(1.0, 0.88, v_uv.y);
     float ndl = dot(N, L);
-    float light = smoothstep(-0.22, 0.30, ndl);
+    float light = smoothstep(-0.18, 0.30, ndl);
     float rim = 1.0 - max(dot(N, V), 0.0);
-    vec3 color = u_base * (0.18 + 0.82 * light) * (0.92 + 0.08 * rim);
+    vec3 color = u_base * (0.06 + 0.94 * light) * (0.94 + 0.06 * rim);
     gl_FragDepth = log2(v_logz) / log2(1.0 + u_far);
-    frag = vec4(color, cover * u_alpha * (0.30 + 0.70 * light));
+    frag = vec4(color, cover * u_alpha * (0.12 + 0.88 * light));
 }
 """
 
@@ -410,19 +427,25 @@ void main(){
         float arms = pow(spiral, 2.4) * smoothstep(0.05, 0.55, r) * smoothstep(1.0, 0.55, r);
         float core = exp(-r * 8.5);
         float dust = 0.55 + 0.45 * fbm3(vec3(p * 7.0, 1.0));
-        alpha = clamp(core * 0.65 + arms * 0.30 * dust, 0.0, 0.75);
-        alpha *= 1.0 - smoothstep(0.9, 1.0, r);
-        color = mix(vec3(1.0, 0.86, 0.62), vec3(0.52, 0.66, 1.0), smoothstep(0.05, 0.7, r));
-        color *= 0.35 + 0.65 * core;
+        float knots = smoothstep(0.54, 0.82, fbm3(vec3(p * 13.0, 2.0)));
+        alpha = clamp(core * 0.80 + arms * 0.38 * dust, 0.0, 0.85);
+        alpha *= (1.0 - 0.28 * knots) * (1.0 - smoothstep(0.9, 1.0, r));
+        color = mix(vec3(1.0, 0.88, 0.64), vec3(0.60, 0.68, 0.92), smoothstep(0.05, 0.7, r));
+        color *= 0.45 + 0.85 * core;
     } else if (u_kind == 2) {
         float n = fbm3(vec3(p * 2.6, u_time * 0.01));
         float n2 = fbm3(vec3(p * 6.0 + 4.0, 2.0));
-        alpha = smoothstep(0.32, 0.95, n) * (0.22 + 0.55 * n2) * (1.0 - smoothstep(0.5, 0.95, r)) * 0.55;
+        alpha = smoothstep(0.32, 0.95, n) * (0.22 + 0.55 * n2) * (1.0 - smoothstep(0.5, 0.95, r)) * 0.72;
         color = mix(u_base, vec3(1.0, 0.45, 0.55), smoothstep(0.4, 0.9, n2) * 0.4);
     } else {
-        float disc = 1.0 - smoothstep(0.26, 0.36, r);
-        float ring = smoothstep(0.38, 0.44, r) * (1.0 - smoothstep(0.47, 0.52, r));
-        alpha = (disc * 0.85 + ring * 0.5) * u_alpha;
+        // Exoplanets are markers, not resolved disks: a small dot with a
+        // thin reticle ring and crosshair.
+        float dot = 1.0 - smoothstep(0.08, 0.13, r);
+        float ring = smoothstep(0.34, 0.38, r) * (1.0 - smoothstep(0.42, 0.46, r));
+        float cross = (1.0 - smoothstep(0.0, 0.014, min(abs(p.x), abs(p.y))))
+            * smoothstep(0.16, 0.20, r) * (1.0 - smoothstep(0.48, 0.52, r));
+        alpha = (dot * 0.9 + ring * 0.45 + cross * 0.22) * u_alpha;
+        color = mix(u_base, vec3(1.0), dot);
     }
     gl_FragDepth = log2(v_logz) / log2(1.0 + u_far);
     frag = vec4(color, alpha * u_alpha);
@@ -474,14 +497,14 @@ void main(){
     float lat = asin(clamp(dot(dir, u_gal_pole), -1.0, 1.0));
     float lon = acos(clamp(dot(normalize(dir - u_gal_pole * dot(dir, u_gal_pole)),
                                normalize(u_gal_center - u_gal_pole * dot(u_gal_center, u_gal_pole))), -1.0, 1.0));
-    float band = exp(-pow(lat / 0.17, 2.0));
-    float core = exp(-pow(lat / 0.075, 2.0)) * exp(-pow(lon / 1.2, 2.0));
-    float dust = 0.6 * fbm3(dir * 6.0) + 0.4 * fbm3(dir * 17.0);
-    float lanes = smoothstep(0.40, 0.66, fbm3(dir * 26.0 + 3.0));
-    vec3 deep = vec3(0.004, 0.008, 0.019);
-    vec3 milky = mix(vec3(0.20, 0.24, 0.34), vec3(0.72, 0.66, 0.55), core);
-    vec3 color = deep + milky * band * (0.09 + 0.24 * dust) * (1.0 - 0.70 * lanes);
-    color += vec3(0.008, 0.014, 0.026) * band;
+    float band = exp(-pow(lat / 0.125, 2.0));
+    float core = exp(-pow(lat / 0.060, 2.0)) * exp(-pow(lon / 1.0, 2.0));
+    float dust = 0.50 * fbm3(dir * 18.0) + 0.50 * fbm3(dir * 42.0);
+    float lanes = smoothstep(0.47, 0.67, fbm3(dir * 52.0 + 3.0));
+    vec3 deep = vec3(0.0025, 0.005, 0.012);
+    vec3 milky = mix(vec3(0.13, 0.16, 0.25), vec3(0.60, 0.52, 0.38), core);
+    vec3 color = deep + milky * band * (0.028 + 0.060 * dust) * (1.0 - 0.82 * lanes);
+    color += vec3(0.005, 0.008, 0.015) * band;
     frag = vec4(color, 1.0);
 }
 """
@@ -530,7 +553,7 @@ void main(){
                 vec3 temp = mix(vec3(1.0, 0.92, 0.72), vec3(1.0, 0.28, 0.04), t);
                 vec3 tangent = normalize(vec3(-hit.z, 0.0, hit.x));
                 float dopp = 1.0 + 0.85 * dot(tangent, normalize(vel));
-                disk += temp * heat * dopp * dt * 3.2;
+                disk += temp * heat * dopp * dt * 2.2;
             }
         }
         pos = next;
@@ -541,7 +564,7 @@ void main(){
     if (star > 0.9965) background += vec3(0.7, 0.78, 1.0) * (star - 0.9965) * 240.0;
     float ring = exp(-pow((minr - 1.5) / 0.16, 2.0));
     vec3 color = background * (captured ? 0.0 : 1.0) + disk;
-    color += vec3(1.0, 0.62, 0.32) * ring * 0.55 * (captured ? 1.4 : 1.0)
+    color += vec3(1.0, 0.62, 0.32) * ring * 0.40 * (captured ? 1.4 : 1.0)
         * (1.0 + 0.04 * log(max(u_mass, 1.0)));
     frag = vec4(color, 1.0);
 }
