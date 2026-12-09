@@ -4,6 +4,7 @@ The app remains usable without either runtime. Catalog text is sent only when
 a user requests a tour. The local service itself must be configured with a
 locally installed model.
 """
+from dataclasses import dataclass
 from http import client
 import ipaddress
 from itertools import islice
@@ -116,6 +117,106 @@ def _request(provider, path, *, token="", data=None, timeout=5.0):
         if response is not None:
             response.close()
         connection.close()
+
+
+@dataclass(frozen=True)
+class TourStop:
+    """One stop on a curated, offline guided tour."""
+
+    group: str
+    object_id: str
+    title: str
+    caption: str
+
+
+@dataclass(frozen=True)
+class GuidedTour:
+    """A short sequence of stops.  No network and no model are required."""
+
+    name: str
+    description: str
+    stops: tuple
+
+
+TOURS = (
+    GuidedTour(
+        "Follow the evidence",
+        "Four stops that separate a measurement from an illustration.",
+        (
+            TourStop("Solar System", "earth", "Where we are",
+                     "The orbit model uses JPL J2000 elements. Sizes are exaggerated in orrery scale; switch to true scale to see how empty the Solar System is."),
+            TourStop("Exoplanets", "trappist-1-e", "A planet we never photographed",
+                     "A transit measures a dip in starlight. The discovery paper gives radius and orbit, not a picture of the surface."),
+            TourStop("Galaxies", "m31", "Beyond our galaxy",
+                     "Andromeda is a composite image at a measured distance. The catalog notes separate that image from the 3D marker."),
+            TourStop("Black holes", "black-hole", "A photon's last pass",
+                     "Move the impact slider from 2.4 to 2.7. The analytic capture threshold for light is 3√3/2 Schwarzschild radii."),
+        ),
+    ),
+    GuidedTour(
+        "Sizes and distances",
+        "Compare real radii, then watch the exaggerated orrery collapse to scale.",
+        (
+            TourStop("Solar System", "sun", "The anchor",
+                     "The Sun holds 99.86% of the Solar System's mass. Its radius is about 109 Earths."),
+            TourStop("Solar System", "earth", "Our measuring stick",
+                     "Earth's radius is 6,371 km. The Moon is 0.27 Earth radii and 30 Earth diameters away."),
+            TourStop("Solar System", "jupiter", "The giant",
+                     "Jupiter is 11.2 Earth radii across. In true scale it is still a tiny dot beside its 5.2 AU orbit."),
+            TourStop("Solar System", "saturn", "Rings in the light",
+                     "Saturn's main rings span about 2.3 planet radii. The ring shader projects the planet's shadow across them."),
+        ),
+    ),
+    GuidedTour(
+        "Deep sky in 3D",
+        "Move from the Solar neighbourhood to nearby galaxies.",
+        (
+            TourStop("Exoplanets", "proxima-centauri-b", "The nearest exoplanet",
+                     "Proxima Centauri b orbits a red dwarf 4.24 light-years away. The marker keeps its true sky direction."),
+            TourStop("Galaxies", "m33", "The Local Group",
+                     "Triangulum is about 2.7 million light-years away. Distances beyond the Solar System are log-compressed for one continuous camera."),
+            TourStop("Galaxies", "m87", "An extragalactic giant",
+                     "M87 hosts the first imaged black hole. The image is a reconstruction at radio wavelengths, not a visible-light photo."),
+            TourStop("Nebulae", "pillars-of-creation", "Star birth",
+                     "The Pillars of Creation are a small part of the Eagle Nebula. The marker is an observation target, not a solid object."),
+        ),
+    ),
+)
+
+
+class TourDirector:
+    """Step through a GuidedTour and expose captions for the HUD."""
+
+    def __init__(self, tour):
+        if not isinstance(tour, GuidedTour) or not tour.stops:
+            raise TourError("Choose a guided tour with at least one stop.")
+        self.tour = tour
+        self.index = 0
+
+    @property
+    def stop(self):
+        return self.tour.stops[self.index]
+
+    def current(self):
+        return self.stop
+
+    def next(self, step=1):
+        self.index = (self.index + int(step)) % len(self.tour.stops)
+        return self.stop
+
+    def previous(self):
+        return self.next(-1)
+
+    def caption(self):
+        stop = self.stop
+        return f"{stop.title}  ·  {stop.caption}"
+
+    def progress(self):
+        return self.index + 1, len(self.tour.stops)
+
+    def narration_hook(self):
+        """Text a caller may pass to a local speech engine, or ignore."""
+        return self.caption()
 
 
 def list_models(provider: str, *, token: str = "") -> list[str]:

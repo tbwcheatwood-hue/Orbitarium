@@ -1,34 +1,156 @@
 # Orbitarium · Universe Atlas & Physics Lab
 
-A standalone desktop application with a separate, synchronized OpenGL 3.3 viewport. The atlas window holds the catalog, date and physics controls, images, tours, and papers. **Open GPU view** opens the real-time renderer; if OpenGL is unavailable the main atlas still provides a responsive 3D diagram.
+Orbitarium is an offline desktop atlas and real-time 3D space explorer. The
+desktop window holds the catalog, images, papers, telemetry, timeline,
+command palette and N-body controls. **Open 3D view** starts a separate
+OpenGL 3.3 viewport; if OpenGL or Pyglet is unavailable, the atlas canvas
+still works and explains what is missing.
 
-## Launch
+## Install and launch
 
-### Debian / Ubuntu
-Download the supplied `orbitarium_0.1.0_all.deb`, then install the actual downloaded file. Example for a download in Downloads:
+Python 3.10 or newer is required. Tk is part of the standard library on most
+platforms; on Debian/Ubuntu install `python3-tk` if `python3 -m tkinter` cannot
+open a test window.
 
-    pkg="$HOME/Downloads/orbitarium_0.1.0_all.deb"
-    dpkg-deb --info "$pkg" && sudo apt install "$pkg"
+### Local virtual environment (recommended)
 
-Open **Orbitarium** in the app menu. Run `orbitarium-shortcut` as your normal user to create the optional desktop shortcut. On some desktops you may need to right-click and choose **Allow Launching**.
+```sh
+./Launch-Orbitarium.sh --setup     # creates .venv and installs requirements
+./Launch-Orbitarium.sh
+```
 
-### Launch from source
-Extract the ZIP. Use Python 3.10+ with Tk, Pillow for JPEG viewing, and your system's OpenGL 3.3+ support. Pyglet is included in the ZIP under its BSD license. Install Pillow with `python -m pip install Pillow`. From the extracted folder:
+On Windows:
 
-- Linux/macOS: `python3 app.py`
-- Windows: `py -3 app.py` or double-click `Launch-Orbitarium.cmd`
+```bat
+Launch-Orbitarium.cmd --setup
+Launch-Orbitarium.cmd
+```
 
-On Linux, install your distribution’s Tk package if `python3 -m tkinter` cannot open a test window. The Debian build was verified on Linux; the portable source hasn't been run on Windows or macOS. Start the OpenGL viewport with **Open GPU view**. Drag to rotate, scroll to zoom, **R** to reset. Change the object, date, or physics setup in the atlas window; the viewport follows the selected scene.
+`requirements.txt` pins `pyglet>=2.1,<3`. Pillow is optional and only used by
+the observation-image viewer; without it the viewer shows a short notice and
+the source links still work. Pyglet is no longer vendored in this repository.
 
-## Explore
+If you prefer the system interpreter:
 
-- **Solar System:** Eight planet paths from NASA/JPL's [J2000 approximate planetary elements, Table 1](https://ssd.jpl.nasa.gov/planets/approx_pos.html). Play time forward or backward, select 1800–2050 dates, or switch between linear AU and log distance. The orbit labeled Earth uses the Earth–Moon barycenter. Object sizes are exaggerated. Other Solar System objects in the catalog do not have computed paths. The fitted orbit model is for learning, not precision pointing, N-body integration, or a live ephemeris.
-- **Exoplanets, galaxies and nebulae:** The catalog shows approximate 3D positions when a distance and direction are available. Exoplanet positions refer to their hosts; nebula positions refer to the source image's target field. Positions are observer-centric and distance-compressed; markers are not surfaces and distant positions are not cosmological reconstructions. A few entries are catalog-only.
-- **Black holes:** Vary the ray's impact parameter, mass and a stationary clock probe. In Schwarzschild coordinates the horizon is at one Schwarzschild radius, the photon sphere at 1.5, and the innermost stable circular orbit of massive test particles at three. Incoming light rays solve the equatorial null equation u″ + u = 3u²/2 with RK4, where u = rₛ/r. They start at 50 rₛ with the selected impact parameter. The analytic capture threshold is 3√3/2 rₛ for light arriving from infinity. The visualization ends at capture, exit, or the integration cutoff. This is a nonrotating, uncharged model, not an EHT image reconstruction or a simulation of an accretion flow. The clock ratio compares a clock held stationary outside the horizon with a far-away stationary clock; it does not describe a clock in free fall. See [NASA’s light-bending visualization](https://science.nasa.gov/svs/isolated-black-hole-visualization/) and the papers in **Studies**.
-- **Observation images:** Open a credited image, then choose **Full pixels** or **Fit**. The actual 4000 × 2330 EHT publication image of M87* is available in the black-hole lab. False-color and reconstructed measurements are labeled. The asset manifests list credits, originals, rights and modifications. GPU textures are mapped mission data where credited; diagram orientations, displayed sizes and lighting are illustrative. Untextured globes are schematic.
-- **Studies and exhibit tour:** The four-stop offline exhibit connects controls to observable evidence. Six linked primary papers include EHT observations, the first LIGO gravitational-wave detection, TRAPPIST-1, Proxima b, and Webb spectroscopy. Each entry identifies the measurement, conclusion and limit. The links need internet; the summaries are bundled.
-- **Optional local AI:** Start a loaded chat model in [LM Studio](https://lmstudio.ai/docs/developer/core/server) or [Ollama](https://docs.ollama.com/api/chat). Select an exhibit, click **Ask local AI guide**, choose a provider and discover models or enter the exact model name. The app connects only to loopback on the providers' default ports (LM Studio 1234, Ollama 11434). Optional bearer tokens are held only in memory. The guide receives the current exhibit and its source references; it can still make mistakes. The offline exhibit does not need a model.
+```sh
+python3 -m pip install --user "pyglet>=2.1,<3" Pillow
+python3 app.py
+```
+
+### Debian / Ubuntu package
+
+```sh
+pkg="$HOME/Downloads/orbitarium_0.2.0_all.deb"
+dpkg-deb --info "$pkg" && sudo apt install "$pkg"
+```
+
+The package installs the atlas and launcher. Pyglet 2.1 is not in every
+distribution repository; if the 3D view reports a missing or old Pyglet, run
+`sudo apt install python3-venv`, then in `/usr/share/orbitarium`:
+
+```sh
+sudo python3 -m venv .venv
+sudo ./.venv/bin/pip install "pyglet>=2.1,<3"
+```
+
+The `orbitarium` launcher uses `/usr/share/orbitarium/.venv` when it exists.
+
+## Controls
+
+| Where | Input | Action |
+| --- | --- | --- |
+| Atlas | `H` | Hide or show the whole HUD for clean viewing |
+| Atlas | `Ctrl+K` | Quick Jump fuzzy palette (objects and tours) |
+| Atlas | Drag / wheel / arrows | Orbit, zoom, nudge the live canvas |
+| Timeline | Scrubber | Jump to any date from 1800 to 2050 |
+| Timeline | Play / Reverse / speed slider | Time warp from real time to 100 years per second |
+| Timeline | Orrery / True scale | Animate between readable and physical proportions |
+| Timeline | N-body | Toggle the Velocity Verlet sandbox |
+| Timeline | Free-fly | Ask the 3D view for 6-DOF flight |
+| Timeline | Sound | Enable the procedural ambience and UI tones (starts muted) |
+| 3D view | Drag / wheel | Orbit / zoom |
+| 3D view | `F` | Free flight |
+| 3D view | `W A S D` / `Q E` | Move / roll in free flight |
+| 3D view | Wheel in free flight | Speed multiplier |
+| 3D view | `H` / `R` / `C` | HUD / reset camera / Earth size comparison |
+
+## What is modelled
+
+- **J2000 Solar System.** Heliocentric positions use NASA/JPL's approximate
+  planetary elements (Table 1). Pluto and Ceres use J2000 osculating elements
+  with a linear mean-longitude rate, so they are approximate. The Moon uses a
+  circular, inclined geocentric orbit. Positions are for orientation and
+  teaching, not precision pointing or mission planning.
+- **Time machine.** One Julian Date clock drives the orbits. Presets cover
+  real time, 1 hour/s, 1 day/s, 30 days/s, 1 year/s, 10 years/s and
+  100 years/s, with pause and reverse. Dates are limited to 1800–2050.
+- **Scale modes.** *Orrery scale* log-compresses distances and exaggerates
+  radii so the inner planets are readable. *True scale* uses AU distances and
+  real radii, so planets become tiny beside their orbits. The renderer
+  interpolates between both representations.
+- **N-body sandbox.** The Sun and ten catalog planets start from the ephemeris
+  at the selected date. Spawn a rogue star, a 10 M☉ black hole, a planet or an
+  asteroid with a mass and a 3D velocity vector. Velocity Verlet is the
+  default; RK4 is available in `sim/nbody.py`. Hill spheres and L1–L5 are
+  two-body, coplanar estimates. *Reset to ephemeris* restores the date's
+  initial conditions.
+- **Deep sky.** Galaxies, nebulae and exoplanets keep their true RA/Dec
+  directions. Distance is log-compressed so the Solar System, the stellar
+  neighbourhood and extragalactic space share one continuous camera; ordering
+  by true distance is preserved. Markers are observation targets, not solid
+  surfaces.
+- **Black hole.** The 3D mode ray-marches null geodesics around a
+  non-rotating, uncharged Schwarzschild hole and draws an accretion disk. The
+  desktop lab still integrates the equatorial ray equation
+  `u″ + u = 3u²/2` and reports the analytic critical impact parameter
+  `3√3/2 rₛ`. This is not an EHT image reconstruction or a magnetohydrodynamic
+  accretion simulation.
+- **Rendering.** OpenGL 3.3 core shaders use a logarithmic depth buffer,
+  equirectangular diffuse maps with normal/bump, ocean glint and night-side
+  city lights, procedural gas-giant/icy/rocky surfaces, Fresnel atmospheres,
+  technical ring shadows, procedural solar plasma, an HDR bloom pass, a
+  magnitude/spectral-class starfield and a Milky Way band. Missing textures or
+  maps fall back to procedural shading; a missing audio device falls back to
+  silence.
+
+## Layout
+
+| Path | Role |
+| --- | --- |
+| `app.py` | Thin Tk entrypoint |
+| `core/` | Catalog, application state, scene documents |
+| `engine/` | Renderer, shaders, post-processing, camera, audio |
+| `sim/` | J2000 ephemeris, relativity probes, N-body sandbox |
+| `ui/` | Atlas window, HUD theme, palette, telemetry, timeline |
+| `gpu.py` | Compatibility launcher for the 3D view |
+| `physics.py` | Compatibility facade for the original `physics` module |
+| `assets/` | Catalog, images, texture manifests, studies |
 
 ## Verification
 
-Run `python3 -m unittest -v` from the project directory. Native Tk tests require a display. The OpenGL path was verified with Mesa's software renderer in the Linux test environment; hardware acceleration depends on your installed graphics driver. Provider tests use local protocol fixtures rather than live model inference. Run `sh packaging/build-deb.sh` to rebuild the Debian package from this source.
+```sh
+./.venv/bin/python -m unittest -v
+ORBIT_GL_TEST=1 ./.venv/bin/python -m unittest test_shaders -v
+```
+
+The GUI test opens a real Tk window and needs a display. Provider tests use a
+loopback HTTP fixture, not live model inference. The renderer has a timed smoke
+mode:
+
+```sh
+./.venv/bin/python -m engine.renderer scene.json --smoke --screenshot shot.png
+```
+
+Run from this directory. `sh packaging/build-deb.sh` rebuilds the Debian
+package. The GL path was verified with an AMD Mesa driver; hardware support
+depends on the installed OpenGL 3.3 driver.
+
+## Data and credits
+
+`assets/catalog.json` keeps its original entries and adds a `physical` block
+(radius, mass, rotation, axial tilt, atmosphere, rings) used by telemetry and
+the renderer. Images, textures and studies keep their credits, source links
+and usage notes in the JSON manifests. The optional local AI guide connects
+only to loopback LM Studio (port 1234) or Ollama (11434); no model runs inside
+Orbitarium and no catalog text leaves the machine unless you ask for a guide.
+The app starts with sound off.

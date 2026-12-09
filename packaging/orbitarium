@@ -1,2 +1,6 @@
 #!/bin/sh
-exec /usr/bin/python3 /usr/share/orbitarium/app.py "$@"
+DIR=/usr/share/orbitarium
+PY="$DIR/.venv/bin/python"
+[ -x "$PY" ] || PY=/usr/bin/python3
+cd "$DIR" || exit 1
+exec "$PY" app.py "$@"
