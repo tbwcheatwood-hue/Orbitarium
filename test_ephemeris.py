@@ -46,6 +46,16 @@ class EphemerisTests(unittest.TestCase):
         self.assertTrue(28.0 < eph.speed_kms("earth", 0) < 32.0)
         self.assertEqual(eph.speed_kms("sun", 0), 0.0)
 
+    def test_velocity_survives_the_coverage_edges(self):
+        """A central difference at 1800-01-01 or 2050-12-31 steps outside the
+        supported dates; the speed readout must still work there."""
+        for days in (eph.FIRST, eph.FIRST + 0.001, eph.LAST - 0.001, eph.LAST):
+            v = eph.velocity("earth", days)
+            speed = math.sqrt(sum(c * c for c in v))
+            self.assertTrue(math.isfinite(speed))
+            self.assertTrue(0.015 < speed < 0.020)
+            self.assertTrue(28.0 < eph.speed_kms("earth", days) < 32.0)
+
     def test_time_parsing_and_bounds(self):
         self.assertAlmostEqual(eph.days_for("2000-01-01 12:00"), 0.0)
         self.assertAlmostEqual(eph.days_for("2000-01-02"), 0.5)

@@ -111,7 +111,19 @@ def body_position(name, days):
 
 
 def velocity(name, days, dt=0.05):
-    """Heliocentric velocity in AU/day by central difference."""
+    """Heliocentric velocity in AU/day by central difference.
+
+    At the coverage edges a central difference would step outside 1800-2050 and
+    raise; use a one-sided difference there instead of failing on a valid date.
+    """
+    if days - dt < FIRST:
+        a = body_position(name, days)
+        b = body_position(name, days + dt)
+        return tuple((y - x) / dt for x, y in zip(a, b))
+    if days + dt > LAST:
+        a = body_position(name, days - dt)
+        b = body_position(name, days)
+        return tuple((y - x) / dt for x, y in zip(a, b))
     a = body_position(name, days - dt)
     b = body_position(name, days + dt)
     return tuple((y - x) / (2 * dt) for x, y in zip(a, b))
